@@ -345,10 +345,11 @@ HEAD = """<!DOCTYPE html>
   </nav>
   <div class="sh-actions">
     <a class="sh-book" href="{book}">Book</a>
+    <a class="sh-gift sh-member" href="__MEMBER_URL__">Start Membership</a>
     <a class="sh-gift" href="/gift-cards/">Gift Cards</a>
   </div>
 </header>
-<a class="book-float" href="{book}">Book Appointment</a>
+<div class="float-ctas"><a class="member-float" href="__MEMBER_URL__">Start Membership</a><a class="book-float" href="{book}">Book Appointment</a></div>
 <main id="main">
 """
 
@@ -2619,6 +2620,13 @@ def kw_h1(body, kw):
     if not m: return body
     return body[:m.start()] + f'<h1 class="eyebrow">{kw}</h1>{m.group(2)}<p class="ph-title">{m.group(3)}</p>' + body[m.end():]
 
+BOOK_BTN_RE = re.compile(r'<a class="btn btn-primary" href="#book">[^<]*</a>')
+def add_member_buttons(doc):
+    """Put a Start Membership button next to every plain Book button (and fill the header/float links)."""
+    mem = html.escape(MEEVO_MEMBER_URL, quote=True)
+    doc = BOOK_BTN_RE.sub(lambda m: f'<span class="cta-pair">{m.group(0)}<a class="btn btn-outline btn-member" href="{mem}">Start Membership</a></span>', doc)
+    return doc.replace("__MEMBER_URL__", mem)
+
 def render(p):
     canon=DOMAIN+"/"+(p["path"]+"/" if p["path"] else "")
     doc=HEAD.format(title=html.escape(dual_text(p["title"],p["path"],False)),desc=html.escape(dual_text(p["desc"],p["path"],False)),canon=canon,
@@ -2633,6 +2641,7 @@ def render(p):
     doc+=FOOT.format(book=BOOK_URL,tel=PHONE_TEL,phone=PHONE,street=STREET,
                      city=CITY,state=STATE,zip=ZIP)
     doc=doc.replace("</body>", (GIFT_POP if ACTIVE_POP=="gift" else OFFER_POP.replace("{book}",BOOK_URL))+BLVD_JS.replace("__MEEVO__",MEEVO_BOOK_URL.replace("'","%27")).replace("__MEEVO_GIFT__",MEEVO_GIFT_URL.replace("'","%27")).replace("__MEEVO_MEMBER__",MEEVO_MEMBER_URL.replace("'","%27"))+"</body>")
+    doc=add_member_buttons(doc)
     d=os.path.join(OUT,p["path"]) if p["path"] else OUT
     os.makedirs(d,exist_ok=True)
     open(os.path.join(d,"index.html"),"w").write(inject_hero_slides(doc))
