@@ -1206,7 +1206,7 @@ _idea("A full spa day","$370&ndash;$550 &middot; custom gift card","Massage, fac
 # ---------------------------------------------------------------- team
 TEAM_GROUPS = [
  ("mgmt","Management",[
-   ("Georgia Kyriacou","Founder of Omorfia Day Spa &amp; Lead Stylist","georgia.jpg",
+   ("Georgia Kyriacou","Founder of Omorfia Spas and Lead Stylist","georgia.jpg",
     "Georgia founded Omorfia to build the salon she always wanted to work in &mdash; and she still spends her days behind the chair as lead stylist, setting the standard for the whole room."),
    ("Stavros Kyriacou","Owner of Omorfia Spas","stavros.jpg",
     "Stavros owns Omorfia Spas. He minds the guest experience &mdash; the details you feel but never see."),
@@ -1874,7 +1874,6 @@ PAGES.append(dict(path="about",nav="About",
 """,
  faq=[("What does Omorfia mean?","Omorfia (ομορφιά) is the Greek word for beauty — the name reflects the family's Greek roots and the standard the salon is built around."),
       ("Is Omorfia the old Marlene Weber Day Spa?","Omorfia occupies the former Marlene Weber Day Spa building at 751 Dutchess Turnpike in Poughkeepsie. Marlene Weber closed; Omorfia opened in July 2024 under new, local ownership with its own team and a full salon and spa menu."),
-      ("Who owns Omorfia?","Omorfia Spas is owned by Stavros Kyriacou. It was founded by Georgia Kyriacou, who is also the lead stylist."),
       ("Is Omorfia a chain?","No — it's a single, locally owned salon and day spa in Poughkeepsie, NY.")]))
 
 # ---------------------------------------------------------------- contact
