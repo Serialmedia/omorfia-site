@@ -847,10 +847,21 @@ a:focus-visible,summary:focus-visible,.btn:focus-visible{outline:2px solid var(-
 /* ================= All Access membership popup (Nov 29 2026) ================= */
 .aa-pop{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;padding:18px}
 .aa-pop[hidden]{display:none}
-.aa-card{background:#0b0b0b}
-.aa-img{display:block;width:100%;height:auto;max-height:calc(100vh - 140px);max-height:calc(100dvh - 140px);object-fit:contain;background:#0b0b0b}
-.aa-x{background:rgba(255,255,255,.14);color:#fff}
-.aa-x:hover{background:rgba(255,255,255,.26)}
-.aa-terms{margin:0;padding:14px 16px;background:#0b0b0b;color:#C0A264;text-align:center;font-family:var(--body);font-size:clamp(14px,3.8vw,17px);font-weight:600;letter-spacing:.07em;text-transform:uppercase;line-height:1.45}
-.aa-card .aa-buy{background:#C0A264;color:#0b0b0b}
-.aa-card .aa-buy:hover{background:#fcfcfa;color:#0b0b0b}
+.aa-card{position:relative;width:min(440px,100%);max-height:calc(100vh - 36px);max-height:calc(100dvh - 36px);overflow:auto;
+  background:#fcfcfa;color:var(--ink);text-align:center;padding:38px 30px 0;box-shadow:0 30px 80px rgba(0,0,0,.6);animation:opIn .45s cubic-bezier(.2,.8,.2,1)}
+.aa-new{display:inline-block;margin:0 0 14px;padding:5px 12px;background:#C0A264;color:#0b0b0b;font-family:var(--body);font-weight:400;
+  font-size:11px;letter-spacing:.28em;text-transform:uppercase}
+.aa-title{font-family:var(--disp);font-weight:500;font-size:34px;line-height:1.1;margin:0 0 8px}
+.aa-price{font-family:var(--body);font-size:15px;letter-spacing:.06em;margin:0 0 20px;color:#555}
+.aa-price span{font-family:var(--disp);font-size:30px;color:var(--ink);letter-spacing:0}
+.aa-lead{font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:#777;margin:0 0 8px}
+.aa-list{list-style:none;margin:0 0 14px;padding:0;font-size:17px;line-height:1.9}
+.aa-list li{border-bottom:1px solid rgba(11,11,11,.08)}
+.aa-list li:last-child{border-bottom:0}
+.aa-plus{font-size:15px;line-height:1.5;margin:0 0 14px}
+.aa-terms{font-size:15px;font-weight:600;letter-spacing:.03em;color:var(--ink);margin:0 0 22px;line-height:1.5}
+.aa-buy{margin:0 -30px}
+.aa-later{display:block;width:calc(100% + 60px);margin:0 -30px;padding:14px;border:0;background:transparent;cursor:pointer;
+  font-family:var(--body);font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:#777}
+.aa-later:hover{color:var(--ink)}
+@media(max-width:420px){.aa-card{padding:32px 20px 0}.aa-buy{margin:0 -20px}.aa-later{width:calc(100% + 40px);margin:0 -20px}.aa-title{font-size:29px}}
