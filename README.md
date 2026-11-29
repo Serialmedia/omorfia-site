@@ -41,4 +41,4 @@ copy, prices, FAQ answers, hours, phone all live there. Edit → `python3 build.
 - REVIEWS: the quotes on / and /reviews/ are shortened samples — replace with real Google
   reviews (copy 3–6 favorites into REVIEWS in build.py).
 
-- KYRIACOU dropdown: 'Kyriacou Cosmetics' temporarily points to kyriacoubeauty.com — swap to the Shopify launch URL when it goes live (one line in build.py).
+- Kyriacou dropdown and Kyriacou Beauty Group mentions removed Nov 29, 2026 (owner: Stavros Kyriacou, Omorfia Spas).
