@@ -499,11 +499,16 @@
     }
     return false;
   }
+  var MEEVO='https://login.meevo.com/omorfia/ob?locationId=503634';
   document.addEventListener('click',function(e){
     var a=e.target.closest('a[href="#book"],a[href="#gift"],[data-blvd-path]');
     if(!a)return;
     e.preventDefault();
     var href=a.getAttribute('href')||'';
+    if(href==='#book'&&!a.getAttribute('data-blvd-path')){
+      window.location.href=MEEVO||TEL;
+      return;
+    }
     var opts={path:a.getAttribute('data-blvd-path'),type:a.getAttribute('data-blvd-type')};
     if(href==='#gift'&&!opts.path){opts={path:'/cart/menu/Gift%20Cards',type:'GIFT_CARD'};}
     if(href==='#book'&&!opts.path){opts={path:'/cart/menu',type:'SELF_VISIT'};}   // reset: widget otherwise reopens on the last screen (e.g. gift cards)

@@ -4,8 +4,8 @@ Edit constants, run `python3 build.py`, deploy /site."""
 import json, os, re, html
 
 DOMAIN   = "https://www.omorfiabeauty.nyc"   # must match the host Vercel serves (apex 30x -> www)
-BOOK_URL = "#book"      # every Book button; opens Meevo online booking (MEEVO_BOOK_URL below)
-MEEVO_BOOK_URL = ""     # paste the Online Booking URL from Meevo > Business Settings > Online Booking Settings (top of the Main tab)
+BOOK_URL = "#book"      # every Book button; goes to Meevo online booking (MEEVO_BOOK_URL), or calls the spa if that is empty
+MEEVO_BOOK_URL = "https://login.meevo.com/omorfia/ob?locationId=503634"     # from the Online Booking URL from Meevo > Business Settings > Online Booking Settings (top of the Main tab)
 GIFT_URL = "#gift"     # Boulevard gift card link (or leave = BOOK_URL)
 NAME     = "Omorfia Salon & Day Spa"
 ALT_NAME = "Omorfia Salon & Spa"              # name as it appears on the Google Business Profile
@@ -2599,29 +2599,13 @@ BLVD_JS = """<script>
     return false;
   }
   var MEEVO='__MEEVO__';
-  function openMeevo(){
-    var m=document.getElementById('meevoBook');
-    if(!m){
-      m=document.createElement('div');m.id='meevoBook';m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');m.setAttribute('aria-label','Book an appointment');
-      m.style.cssText='position:fixed;inset:0;z-index:2147483000;background:rgba(20,16,14,.55);display:flex;align-items:center;justify-content:center';
-      m.innerHTML='<div style="position:relative;background:#fff;width:100%;max-width:760px;height:100%;max-height:92vh;display:flex;flex-direction:column;box-shadow:0 10px 40px rgba(0,0,0,.25)">'
-        +'<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;border-bottom:1px solid #eee;font:14px Jost,sans-serif">'
-        +'<span>Book at Omorfia &middot; <a href="'+TEL+'">(845) 694-4952</a></span>'
-        +'<span><a href="'+MEEVO+'" target="_blank" rel="noopener">Open in new tab</a> <button type="button" data-mclose aria-label="Close" style="margin-left:12px;font-size:24px;line-height:1;background:none;border:0;cursor:pointer">&times;</button></span></div>'
-        +'<iframe src="'+MEEVO+'" title="Omorfia online booking" style="flex:1;width:100%;border:0" allow="payment"></iframe></div>';
-      m.addEventListener('click',function(e){if(e.target===m||e.target.closest('[data-mclose]')){m.style.display='none';document.documentElement.style.overflow='';}});
-      document.addEventListener('keydown',function(e){if(e.key==='Escape'&&m.style.display!=='none'){m.style.display='none';document.documentElement.style.overflow='';}});
-      document.body.appendChild(m);
-    }
-    m.style.display='flex';document.documentElement.style.overflow='hidden';
-  }
   document.addEventListener('click',function(e){
     var a=e.target.closest('a[href="#book"],a[href="#gift"],[data-blvd-path]');
     if(!a)return;
     e.preventDefault();
     var href=a.getAttribute('href')||'';
     if(href==='#book'&&!a.getAttribute('data-blvd-path')){
-      if(MEEVO){if(window.innerWidth<700){window.location.href=MEEVO;}else{openMeevo();}}else{window.location.href=TEL;}
+      window.location.href=MEEVO||TEL;
       return;
     }
     var opts={path:a.getAttribute('data-blvd-path'),type:a.getAttribute('data-blvd-type')};
