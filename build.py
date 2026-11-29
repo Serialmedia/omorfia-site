@@ -1864,16 +1864,11 @@ PAGES.append(dict(path="about",nav="About",
     <p>From our carefully curated product lines to our serene interiors, every element of Omorfia is designed to delight the senses and nurture the soul.</p>
   </div>
 </section>
-<section class="wrap split">
+<section class="wrap">
   <div>
     <p class="eyebrow">Locally owned</p>
     <h2>Poughkeepsie, by choice</h2>
     <p>Omorfia is locally owned and operated on Dutchess Turnpike &mdash; not a franchise, not a chain. The standards come from ownership walking the floor: hand-picked providers, superior product lines, and a front desk that welcomes you like a guest in our home. <a class="btn-link" href="/team/">Meet the team &rarr;</a></p>
-  </div>
-  <div>
-    <p class="eyebrow">The owner</p>
-    <h2>Owned by Stavros Kyriacou</h2>
-    <p>Stavros Kyriacou owns Omorfia Spas. Georgia Kyriacou founded the salon and still leads it from behind the chair as lead stylist. <a class="btn-link" href="/team/stavros-kyriacou/">Meet Stavros &rarr;</a></p>
   </div>
 </section>
 """,
