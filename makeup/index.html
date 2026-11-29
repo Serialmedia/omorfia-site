@@ -540,7 +540,7 @@
   <div class="gp-card">
     <button class="gp-x" data-close aria-label="Close">&times;</button>
     <img class="gp-img" src="/images/gift-a-spa-day.webp" width="1080" height="1350" alt="For the ones you love: gift a spa day for them. Hair, massage, facials, nails and spa days. Buy online, emailed in a minute. Omorfia Salon &amp; Day Spa, Poughkeepsie.">
-    <a class="gp-buy" href="#gift" data-blvd-path="/cart/menu/Gift%20Cards" data-blvd-type="GIFT_CARD" data-fallback="https://www.joinblvd.com/booking/businesses/549d4738-8602-4141-b4b4-f1b11bb4f2a4/widget#/cart/menu/Gift%20Cards/GIFT_CARD">Buy now</a>
+    <a class="gp-buy" href="#gift" data-blvd-path="/cart/menu/Gift%20Cards" data-blvd-type="GIFT_CARD" data-fallback="https://na2.meevo.com/EgiftApp/home?tenantId=502587&locationId=503634">Buy now</a>
   </div>
 </div>
 <script>
@@ -568,20 +568,16 @@
     }
     return false;
   }
-  var MEEVO='https://login.meevo.com/omorfia/ob?locationId=503634';
+  var MEEVO='https://login.meevo.com/omorfia/ob?locationId=503634', GIFT='https://na2.meevo.com/EgiftApp/home?tenantId=502587&locationId=503634', MEMBER='https://login.meevo.com/omorfia/oms?locationId=503634';
   document.addEventListener('click',function(e){
     var a=e.target.closest('a[href="#book"],a[href="#gift"],[data-blvd-path]');
     if(!a)return;
     e.preventDefault();
-    var href=a.getAttribute('href')||'';
-    if(href==='#book'&&!a.getAttribute('data-blvd-path')){
-      window.location.href=MEEVO||TEL;
-      return;
-    }
-    var opts={path:a.getAttribute('data-blvd-path'),type:a.getAttribute('data-blvd-type')};
-    if(href==='#gift'&&!opts.path){opts={path:'/cart/menu/Gift%20Cards',type:'GIFT_CARD'};}
-    if(href==='#book'&&!opts.path){opts={path:'/cart/menu',type:'SELF_VISIT'};}   // reset: widget otherwise reopens on the last screen (e.g. gift cards)
-    if(!openWidget(opts)){window.location.href=a.getAttribute('data-fallback')||TEL;}
+    var href=a.getAttribute('href')||'', type=a.getAttribute('data-blvd-type')||'';
+    if(href==='#gift'||type==='GIFT_CARD'){window.location.href=GIFT||TEL;return;}
+    if(type==='MEMBERSHIP'){window.location.href=MEMBER||TEL;return;}
+    if(type==='PACKAGE'){window.location.href=TEL;return;}   // packages aren't set up in Meevo yet: call the spa
+    window.location.href=MEEVO||TEL;
   });
 })();
 </script><script>

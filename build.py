@@ -6,7 +6,9 @@ import json, os, re, html
 DOMAIN   = "https://www.omorfiabeauty.nyc"   # must match the host Vercel serves (apex 30x -> www)
 BOOK_URL = "#book"      # every Book button; goes to Meevo online booking (MEEVO_BOOK_URL), or calls the spa if that is empty
 MEEVO_BOOK_URL = "https://login.meevo.com/omorfia/ob?locationId=503634"     # from the Online Booking URL from Meevo > Business Settings > Online Booking Settings (top of the Main tab)
-GIFT_URL = "#gift"     # Boulevard gift card link (or leave = BOOK_URL)
+GIFT_URL = "#gift"     # every gift card button; goes to Meevo eGift (MEEVO_GIFT_URL)
+MEEVO_GIFT_URL = "https://na2.meevo.com/EgiftApp/home?tenantId=502587&locationId=503634"   # Meevo > eGift > Main (top link)
+MEEVO_MEMBER_URL = "https://login.meevo.com/omorfia/oms?locationId=503634"   # Meevo > Online Membership Settings (top link)
 NAME     = "Omorfia Salon & Day Spa"
 ALT_NAME = "Omorfia Salon & Spa"              # name as it appears on the Google Business Profile
 STREET   = "751 Dutchess Turnpike"
@@ -1098,10 +1100,9 @@ GC_VIDEO = dict(name="How to buy an Omorfia gift card online",
   src="/images/video/gift-card-how-to.mp4", poster="/images/video/gift-card-how-to.jpg", date="2026-10-15", dur="PT46S")
 GC_STEPS = [
   ("Open the gift card page","Go to omorfiabeauty.nyc/gift-cards and tap “Buy a Gift Card”."),
-  ("Pick an amount","Choose \u2060$50, \u2060$100, \u2060$250 or \u2060$500 — or tap Custom Amount and type any amount from \u2060$50 to \u2060$500."),
-  ("Add it to your cart","Tap “Add”."),
-  ("Review your cart","Tap “Next”. You can pay over time with Affirm if you like."),
-  ("Enter your phone or email","Then follow the checkout to pay."),
+  ("Add who it's for","Enter their name, your name, a message and both email addresses, and pick the day it should arrive."),
+  ("Pick an amount","Tap \u2060$25, \u2060$50, \u2060$75, \u2060$100 or \u2060$150, or type your own amount."),
+  ("Check out","Tap “Checkout” and pay by card."),
   ("Get it by email","Your gift card is emailed to you — forward it, print it, or tuck it in a card."),
 ]
 def video_block(heading="Watch: buy a gift card in under a minute"):
@@ -1153,11 +1154,10 @@ PAGES.append(dict(path="gift-cards",nav="Gift Cards",service="Gift Cards",
 <section class="wrap related"><p class="eyebrow">Gift ideas</p><h2>Not sure what to give?</h2><p class="related-links"><a href="/spa-day-gifts/">Spa day gift ideas</a> &middot; <a href="/packages/">Spa packages</a> &middot; <a href="/couples-massage/">Couples massage</a> &middot; <a href="/memberships/">Memberships</a></p></section>
 """,
  kw="Gift Cards in Poughkeepsie, NY &mdash; Salon &amp; Spa Gift Cards",
- faq=[("How do I buy an Omorfia gift card online?","Tap “Buy a Gift Card”, choose an amount (or enter a custom amount from \u2060$50 to \u2060$500), tap Add, then Next, enter your phone or email and check out. The gift card is emailed to you. The video above walks through it."),
-      ("What amounts are available?","Online: \u2060$50, \u2060$100, \u2060$250 or \u2060$500, or tap Custom Amount and enter anything from \u2060$50 to \u2060$500. For more than \u2060$500, buy two cards or call the front desk."),
+ faq=[("How do I buy an Omorfia gift card online?","Tap “Buy a Gift Card”, enter who it is for and their email, pick an amount or type your own, then tap Checkout and pay by card. The gift card is emailed on the day you choose."),
+      ("What amounts are available?","Online: tap \u2060$25, \u2060$50, \u2060$75, \u2060$100 or \u2060$150, or type any amount you like. You can also buy one at the front desk."),
       ("What can a gift card be used for?","Every service, package and product at Omorfia — hair, massage, facials, nails, waxing, lashes, brows and spa-day packages."),
       ("Do gift cards expire?","Ask the front desk for current terms — we keep them as generous as New York law allows."),
-      ("Can I pay over time?","Yes — Affirm is offered at checkout for eligible purchases."),
       ("Can I buy a gift card in person?","Yes — at the front desk, 751 Dutchess Turnpike, Poughkeepsie, open seven days 9 AM–8 PM, or call (845) 694-4952.")]))
 
 # ---------------------------------------------------------------- spa day gifts (gift guide / SEO landing page)
@@ -2520,7 +2520,7 @@ GIFT_POP = f"""
   <div class="gp-card">
     <button class="gp-x" data-close aria-label="Close">&times;</button>
     <img class="gp-img" src="/images/gift-a-spa-day.webp" width="1080" height="1350" alt="For the ones you love: gift a spa day for them. Hair, massage, facials, nails and spa days. Buy online, emailed in a minute. Omorfia Salon &amp; Day Spa, Poughkeepsie.">
-    <a class="gp-buy" href="#gift" data-blvd-path="/cart/menu/Gift%20Cards" data-blvd-type="GIFT_CARD" data-fallback="{GIFT_BLVD_URL}">Buy now</a>
+    <a class="gp-buy" href="#gift" data-blvd-path="/cart/menu/Gift%20Cards" data-blvd-type="GIFT_CARD" data-fallback="{MEEVO_GIFT_URL}">Buy now</a>
   </div>
 </div>
 <script>
@@ -2598,20 +2598,16 @@ BLVD_JS = """<script>
     }
     return false;
   }
-  var MEEVO='__MEEVO__';
+  var MEEVO='__MEEVO__', GIFT='__MEEVO_GIFT__', MEMBER='__MEEVO_MEMBER__';
   document.addEventListener('click',function(e){
     var a=e.target.closest('a[href="#book"],a[href="#gift"],[data-blvd-path]');
     if(!a)return;
     e.preventDefault();
-    var href=a.getAttribute('href')||'';
-    if(href==='#book'&&!a.getAttribute('data-blvd-path')){
-      window.location.href=MEEVO||TEL;
-      return;
-    }
-    var opts={path:a.getAttribute('data-blvd-path'),type:a.getAttribute('data-blvd-type')};
-    if(href==='#gift'&&!opts.path){opts={path:'/cart/menu/Gift%20Cards',type:'GIFT_CARD'};}
-    if(href==='#book'&&!opts.path){opts={path:'/cart/menu',type:'SELF_VISIT'};}   // reset: widget otherwise reopens on the last screen (e.g. gift cards)
-    if(!openWidget(opts)){window.location.href=a.getAttribute('data-fallback')||TEL;}
+    var href=a.getAttribute('href')||'', type=a.getAttribute('data-blvd-type')||'';
+    if(href==='#gift'||type==='GIFT_CARD'){window.location.href=GIFT||TEL;return;}
+    if(type==='MEMBERSHIP'){window.location.href=MEMBER||TEL;return;}
+    if(type==='PACKAGE'){window.location.href=TEL;return;}   // packages aren't set up in Meevo yet: call the spa
+    window.location.href=MEEVO||TEL;
   });
 })();
 </script>"""
@@ -2636,7 +2632,7 @@ def render(p):
     doc+=body
     doc+=FOOT.format(book=BOOK_URL,tel=PHONE_TEL,phone=PHONE,street=STREET,
                      city=CITY,state=STATE,zip=ZIP)
-    doc=doc.replace("</body>", (GIFT_POP if ACTIVE_POP=="gift" else OFFER_POP.replace("{book}",BOOK_URL))+BLVD_JS.replace("__MEEVO__",MEEVO_BOOK_URL.replace("'","%27"))+"</body>")
+    doc=doc.replace("</body>", (GIFT_POP if ACTIVE_POP=="gift" else OFFER_POP.replace("{book}",BOOK_URL))+BLVD_JS.replace("__MEEVO__",MEEVO_BOOK_URL.replace("'","%27")).replace("__MEEVO_GIFT__",MEEVO_GIFT_URL.replace("'","%27")).replace("__MEEVO_MEMBER__",MEEVO_MEMBER_URL.replace("'","%27"))+"</body>")
     d=os.path.join(OUT,p["path"]) if p["path"] else OUT
     os.makedirs(d,exist_ok=True)
     open(os.path.join(d,"index.html"),"w").write(inject_hero_slides(doc))
