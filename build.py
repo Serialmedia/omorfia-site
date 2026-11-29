@@ -278,7 +278,7 @@ HEAD = """<!DOCTYPE html>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-head">
-  <a class="sh-word" href="/">OMORFIA</a>
+  <a class="sh-word" href="/" aria-label="Omorfia, home"><span class="o-mark" aria-hidden="true"></span>MORFIA</a>
   <input type="checkbox" id="navtoggle" class="navtoggle" aria-label="Open menu">
   <label for="navtoggle" class="burger"><span></span><span></span><span></span></label>
   <nav class="sh-nav" aria-label="Main">
@@ -366,7 +366,7 @@ FOOT = """</main>
 <footer class="foot">
   <div class="foot-grid">
     <div>
-      <p class="foot-brand">OMORFIA</p>
+      <p class="foot-brand"><span class="o-mark" aria-hidden="true"></span><span class="o-sr">O</span>MORFIA</p>
       <p class="foot-def"><em>omorfi&aacute;</em> &mdash; Greek, &ldquo;beauty&rdquo;</p>
       <p class="foot-addr">{street}<br>{city}, {state} {zip}<br><a href="tel:{tel}">{phone}</a></p>
     </div>
@@ -643,7 +643,7 @@ PAGES.append(dict(path="",nav="Home",
   <div class="hero-slides-layer" id="heroSlides" aria-hidden="true"></div>
   <div class="hero-veil" aria-hidden="true"></div>
   <p class="hero-def"><em>omorfi&aacute;</em> &mdash; Greek, &ldquo;beauty&rdquo;</p>
-  <p class="hero-brand">OMORFIA</p>
+  <p class="hero-brand"><span class="o-mark" aria-hidden="true"></span><span class="o-sr">O</span>MORFIA</p>
   <div class="rule" aria-hidden="true"></div>
   <h1 class="hero-sub">Salon &amp; Day Spa &nbsp;&middot;&nbsp; Poughkeepsie, New York</h1>
   <p class="hero-tag">Where Beauty Meets Relaxation</p>
@@ -2423,7 +2423,7 @@ OFFER_POP = f"""
   <div class="op-backdrop" data-close></div>
   <div class="op-card">
     <button class="op-x" data-close aria-label="Close">&times;</button>
-    <p class="op-brand" aria-hidden="true">OMORFIA</p>
+    <p class="op-brand" aria-hidden="true"><span class="o-mark"></span>MORFIA</p>
     <div class="op-grid">
       <div class="op-photo" role="img" aria-label="The spa hallway at Omorfia Salon &amp; Day Spa"></div>
       <div class="op-side">

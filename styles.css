@@ -865,3 +865,10 @@ a:focus-visible,summary:focus-visible,.btn:focus-visible{outline:2px solid var(-
   font-family:var(--body);font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:#777}
 .aa-later:hover{color:var(--ink)}
 @media(max-width:420px){.aa-card{padding:32px 20px 0}.aa-buy{margin:0 -20px}.aa-later{width:calc(100% + 40px);margin:0 -20px}.aa-title{font-size:29px}}
+/* laurel O monogram in the OMORFIA wordmark (mask, so it takes the text colour) */
+.o-mark{display:inline-block;width:.99em;height:.78em;vertical-align:-.075em;margin-right:.2em;
+  background:currentColor;-webkit-mask:url(/images/brand/o-mark.png) left bottom/contain no-repeat;
+  mask:url(/images/brand/o-mark.png) left bottom/contain no-repeat}
+.hero-brand .o-mark{margin-right:.16em}
+.op-brand .o-mark{margin-right:.22em}
+.o-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
