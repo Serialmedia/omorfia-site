@@ -801,7 +801,7 @@ PAGES.append(service_page("hair","Hair","Hair Salon",
    ("Magic Sleek Treatment","$300+","Salon-grade straightening system for lasting sleekness."),
    ("B Blowout","$250+","Professional smoothing blowout for long-wear frizz control.")]),
   ("Treatments",[
-   ("Scalp Treatment","$35+","Exfoliate and rebalance where healthy hair starts."),
+   ("Scalp Treatment","$50+","Exfoliate and rebalance where healthy hair starts."),
    ("Conditioning Treatment","$40+","Deep moisture for dry, thirsty hair."),
    ("Deep Conditioning Mask","$50+","An intensive mask for serious repair."),
    ("Olaplex Hair Treatment","$50+","Bond-rebuilding repair for color-treated hair."),
