@@ -1097,14 +1097,14 @@ PAGES.append(dict(path="specials",nav="Specials",service="New Guest Offers",
 
 # ---------------------------------------------------------------- gift cards
 GC_VIDEO = dict(name="How to buy an Omorfia gift card online",
-  desc="A narrated walkthrough of buying an Omorfia Salon & Day Spa gift card online: open the gift card page, choose \u2060$50, \u2060$100, \u2060$250, \u2060$500 or a custom amount, add it to your cart, and check out. The gift card is emailed to you.",
-  src="/images/video/gift-card-how-to.mp4", poster="/images/video/gift-card-how-to.jpg", date="2026-10-15", dur="PT46S")
+  desc="A short walkthrough of buying an Omorfia Salon & Day Spa eGift card online: open the gift card page, pick a design, add who it\u2019s for, choose \u2060$50, \u2060$100, \u2060$150, \u2060$200 or \u2060$250, and check out. The eGift card is emailed on the day you choose.",
+  src="/images/video/gift-card-how-to.mp4?v=meevo", poster="/images/video/gift-card-how-to.jpg?v=meevo", date="2026-11-29", dur="PT44S")
 GC_STEPS = [
-  ("Open the gift card page","Go to omorfiabeauty.nyc/gift-cards and tap “Buy a Gift Card”."),
-  ("Add who it's for","Enter their name, your name, a message and both email addresses, and pick the day it should arrive."),
-  ("Pick an amount","Tap \u2060$25, \u2060$50, \u2060$75, \u2060$100 or \u2060$150, or type your own amount."),
-  ("Check out","Tap “Checkout” and pay by card."),
-  ("Get it by email","Your gift card is emailed to you — forward it, print it, or tuck it in a card."),
+  ("Open the gift card page","Go to omorfiabeauty.nyc/gift-cards and tap \u201cBuy a Gift Card\u201d."),
+  ("Pick a design","Choose an occasion, then tap the card you like best."),
+  ("Add who it's for","Enter their name, your name, a short message and both email addresses, and pick the day it should arrive."),
+  ("Pick an amount","Tap \u2060$50, \u2060$100, \u2060$150, \u2060$200 or \u2060$250."),
+  ("Check out","Tap \u201cCheckout\u201d, sign in or continue as a guest, and pay by card. The eGift card is emailed on the day you picked."),
 ]
 def video_block(heading="Watch: buy a gift card in under a minute"):
     v = GC_VIDEO
