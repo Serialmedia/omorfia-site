@@ -2527,13 +2527,54 @@ GIFT_POP = f"""
 <script>
 (function(){{
   var pop=document.getElementById('giftPop');if(!pop)return;
-  if(location.pathname.indexOf('/gift-cards')===0)return;
+  if(location.pathname.indexOf('/gift-cards')===0||location.pathname.indexOf('/memberships')===0)return;
   var KEY='omorfiaGiftPopSeen';
   try{{if(sessionStorage.getItem(KEY)==='1')return;var t=+localStorage.getItem(KEY)||0;if(Date.now()-t<3*864e5)return;}}catch(e){{}}
+  window.__omGiftPopShow=true;
   function close(){{pop.hidden=true;document.documentElement.classList.remove('op-lock');try{{sessionStorage.setItem(KEY,'1');localStorage.setItem(KEY,String(Date.now()));}}catch(e){{}}}}
   var pre=new Image();pre.src='/images/gift-a-spa-day.webp';
   setTimeout(function(){{pop.hidden=false;document.documentElement.classList.add('op-lock');}},2500);
   pop.addEventListener('click',function(e){{if(e.target.closest('[data-close]')||e.target.closest('.gp-buy'))close();}});
+  document.addEventListener('keydown',function(e){{if(e.key==='Escape'&&!pop.hidden)close();}});
+}})();
+</script>
+"""
+
+# ---------------------------------------------------------------- All Access membership popup (site-wide, Nov 29 2026)
+# Shows on a page view where the holiday gift popup doesn't (and always as the popup on /memberships/), once every 3 days.
+AA_POP = f"""
+<div class="aa-pop" id="aaPop" role="dialog" aria-modal="true" aria-labelledby="aaTitle" hidden>
+  <div class="op-backdrop" data-close></div>
+  <div class="aa-card">
+    <button class="gp-x aa-x" data-close aria-label="Close">&times;</button>
+    <p class="aa-new">Brand new</p>
+    <h2 class="aa-title" id="aaTitle">All Access Membership</h2>
+    <p class="aa-price"><span>$298</span> a month</p>
+    <p class="aa-lead">Every month includes</p>
+    <ul class="aa-list">
+      <li>Haircut or Blowout</li>
+      <li>60 Min Massage</li>
+      <li>European Facial</li>
+      <li>Mani + Pedi</li>
+      <li>Brow Wax</li>
+    </ul>
+    <p class="aa-plus">+ 10% off all other services and retail, including med spa services</p>
+    <p class="aa-terms">Month to month, no contract &middot; No commitments &middot; No startup fees &middot; Cancel anytime</p>
+    <a class="gp-buy aa-buy" href="{html.escape(MEEVO_MEMBER_URL, quote=True)}">Start Membership</a>
+    <button class="aa-later" type="button" data-close>Not now</button>
+  </div>
+</div>
+<script>
+(function(){{
+  var pop=document.getElementById('aaPop');if(!pop)return;
+  var path=location.pathname;
+  if(path.indexOf('/gift-cards')===0)return;
+  if(window.__omGiftPopShow&&path.indexOf('/memberships')!==0)return;
+  var KEY='omorfiaAAPopSeen';
+  try{{if(sessionStorage.getItem(KEY)==='1')return;var t=+localStorage.getItem(KEY)||0;if(Date.now()-t<3*864e5)return;}}catch(e){{}}
+  function close(){{pop.hidden=true;document.documentElement.classList.remove('op-lock');try{{sessionStorage.setItem(KEY,'1');localStorage.setItem(KEY,String(Date.now()));}}catch(e){{}}}}
+  setTimeout(function(){{pop.hidden=false;document.documentElement.classList.add('op-lock');}},2500);
+  pop.addEventListener('click',function(e){{if(e.target.closest('[data-close]')||e.target.closest('.aa-buy'))close();}});
   document.addEventListener('keydown',function(e){{if(e.key==='Escape'&&!pop.hidden)close();}});
 }})();
 </script>
@@ -2640,7 +2681,7 @@ def render(p):
     doc+=body
     doc+=FOOT.format(book=BOOK_URL,tel=PHONE_TEL,phone=PHONE,street=STREET,
                      city=CITY,state=STATE,zip=ZIP)
-    doc=doc.replace("</body>", (GIFT_POP if ACTIVE_POP=="gift" else OFFER_POP.replace("{book}",BOOK_URL))+BLVD_JS.replace("__MEEVO__",MEEVO_BOOK_URL.replace("'","%27")).replace("__MEEVO_GIFT__",MEEVO_GIFT_URL.replace("'","%27")).replace("__MEEVO_MEMBER__",MEEVO_MEMBER_URL.replace("'","%27"))+"</body>")
+    doc=doc.replace("</body>", (GIFT_POP+AA_POP if ACTIVE_POP=="gift" else OFFER_POP.replace("{book}",BOOK_URL))+BLVD_JS.replace("__MEEVO__",MEEVO_BOOK_URL.replace("'","%27")).replace("__MEEVO_GIFT__",MEEVO_GIFT_URL.replace("'","%27")).replace("__MEEVO_MEMBER__",MEEVO_MEMBER_URL.replace("'","%27"))+"</body>")
     doc=add_member_buttons(doc)
     d=os.path.join(OUT,p["path"]) if p["path"] else OUT
     os.makedirs(d,exist_ok=True)
