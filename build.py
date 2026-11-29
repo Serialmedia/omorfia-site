@@ -391,7 +391,7 @@ FOOT = """</main>
       <p><a href="https://www.instagram.com/omorfiadayspa/" rel="noopener">Instagram</a></p>
     </div>
   </div>
-  <p class="foot-legal">&copy; 2026 Omorfia Salon &amp; Day Spa &middot; Owned by Stavros Kyriacou &middot; {city}, {state} &middot; <a href="/privacy-policy/">Privacy Policy</a> &middot; <a href="/terms/">Terms &amp; Conditions</a></p>
+  <p class="foot-legal">&copy; 2026 Omorfia Salon &amp; Day Spa &middot; {city}, {state} &middot; <a href="/privacy-policy/">Privacy Policy</a> &middot; <a href="/terms/">Terms &amp; Conditions</a></p>
 </footer>
 </body>
 </html>
