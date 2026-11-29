@@ -851,6 +851,6 @@ a:focus-visible,summary:focus-visible,.btn:focus-visible{outline:2px solid var(-
 .aa-img{display:block;width:100%;height:auto;max-height:calc(100vh - 140px);max-height:calc(100dvh - 140px);object-fit:contain;background:#0b0b0b}
 .aa-x{background:rgba(255,255,255,.14);color:#fff}
 .aa-x:hover{background:rgba(255,255,255,.26)}
-.aa-terms{margin:0;padding:10px 14px;background:#0b0b0b;color:#C0A264;text-align:center;font-family:var(--body);font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;line-height:1.5}
+.aa-terms{margin:0;padding:14px 16px;background:#0b0b0b;color:#C0A264;text-align:center;font-family:var(--body);font-size:clamp(14px,3.8vw,17px);font-weight:600;letter-spacing:.07em;text-transform:uppercase;line-height:1.45}
 .aa-card .aa-buy{background:#C0A264;color:#0b0b0b}
 .aa-card .aa-buy:hover{background:#fcfcfa;color:#0b0b0b}
