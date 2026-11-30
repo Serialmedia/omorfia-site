@@ -725,8 +725,10 @@
     var href=a.getAttribute('href')||'', type=a.getAttribute('data-blvd-type')||'';
     if(href==='#gift'||type==='GIFT_CARD'){window.location.href=GIFT||TEL;return;}
     if(type==='MEMBERSHIP'){window.location.href=MEMBER||TEL;return;}
-    if(type==='PACKAGE'){window.location.href=TEL;return;}   // packages aren't set up in Meevo yet: call the spa
-    window.location.href=MEEVO||TEL;
+    // Book buttons and spa-day packages open Boulevard's booking pop-up again (Boulevard stays on until Dec 9)
+    var opts={path:a.getAttribute('data-blvd-path'),type:type};
+    if(!opts.path){opts={path:'/cart/menu',type:'SELF_VISIT'};}   // reset: widget otherwise reopens on the last screen
+    if(!openWidget(opts)){window.location.href=TEL;}
   });
 })();
 </script><script>

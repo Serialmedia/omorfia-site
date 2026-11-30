@@ -4,7 +4,7 @@ Edit constants, run `python3 build.py`, deploy /site."""
 import json, os, re, html
 
 DOMAIN   = "https://www.omorfiabeauty.nyc"   # must match the host Vercel serves (apex 30x -> www)
-BOOK_URL = "#book"      # every Book button; goes to Meevo online booking (MEEVO_BOOK_URL), or calls the spa if that is empty
+BOOK_URL = "#book"      # every Book button; opens the Boulevard booking pop-up (back on until Dec 9; MEEVO_BOOK_URL kept for the switch)
 MEEVO_BOOK_URL = "https://login.meevo.com/omorfia/ob?locationId=503634"     # from the Online Booking URL from Meevo > Business Settings > Online Booking Settings (top of the Main tab)
 GIFT_URL = "#gift"     # every gift card button; goes to Meevo eGift (MEEVO_GIFT_URL)
 MEEVO_GIFT_URL = "https://na2.meevo.com/EgiftApp/home?tenantId=502587&locationId=503634"   # Meevo > eGift > Main (top link)
@@ -2633,8 +2633,10 @@ BLVD_JS = """<script>
     var href=a.getAttribute('href')||'', type=a.getAttribute('data-blvd-type')||'';
     if(href==='#gift'||type==='GIFT_CARD'){window.location.href=GIFT||TEL;return;}
     if(type==='MEMBERSHIP'){window.location.href=MEMBER||TEL;return;}
-    if(type==='PACKAGE'){window.location.href=TEL;return;}   // packages aren't set up in Meevo yet: call the spa
-    window.location.href=MEEVO||TEL;
+    // Book buttons and spa-day packages open Boulevard's booking pop-up again (Boulevard stays on until Dec 9)
+    var opts={path:a.getAttribute('data-blvd-path'),type:type};
+    if(!opts.path){opts={path:'/cart/menu',type:'SELF_VISIT'};}   // reset: widget otherwise reopens on the last screen
+    if(!openWidget(opts)){window.location.href=TEL;}
   });
 })();
 </script>"""
