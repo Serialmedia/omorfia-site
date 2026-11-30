@@ -1513,6 +1513,34 @@ MEM_VIDEO_MEEVO = dict(video=dict(name="How to join the Omorfia Member Club",
  howto=("How to join the Omorfia Member Club online", [('Tap “Start Membership”', 'It’s at the top of every page on omorfiabeauty.nyc.'), ('Pick your membership', 'All Access, Blowout, Color Retouch, Facial and more. Each card shows the monthly price and what’s included.'), ('Choose a start date', 'Tick “Buy Membership For Myself”, or enter the member’s name, email and phone.'), ('Log in or create your account', 'New to Omorfia? Enter your email under New Client and we’ll guide you.'), ('Add your card and confirm', 'Your membership starts on the date you picked.'), ('Enjoy member perks', 'Your club service every month, plus 10% off every other service and member pricing on products.')]))
 MEM_HOWTO_MEEVO = '<div class="vid"><video controls playsinline preload="none" poster="/images/video/membership-how-to.jpg?v=meevo" width="1280" height="720" aria-label="How to join the Omorfia Member Club"><source src="/images/video/membership-how-to.mp4?v=meevo" type="video/mp4"></video></div>\n<ol class="howto"><li id="how-1"><strong>Tap &ldquo;Start Membership&rdquo;.</strong> It&rsquo;s at the top of every page on omorfiabeauty.nyc.</li><li id="how-2"><strong>Pick your membership.</strong> All Access, Blowout, Color Retouch, Facial and more. Each card shows the monthly price and what&rsquo;s included.</li><li id="how-3"><strong>Choose a start date.</strong> Tick &ldquo;Buy Membership For Myself&rdquo;, or enter the member&rsquo;s name, email and phone.</li><li id="how-4"><strong>Log in or create your account.</strong> New to Omorfia? Enter your email under New Client and we&rsquo;ll guide you.</li><li id="how-5"><strong>Add your card and confirm.</strong> Your membership starts on the date you picked.</li><li id="how-6"><strong>Enjoy member perks.</strong> Your club service every month, plus 10% off every other service and member pricing on products.</li></ol>'
 MEM_HOWTO_BLVD = '<div class="vid"><video controls playsinline preload="none" poster="/images/video/membership-how-to-blvd.jpg" width="1280" height="720" aria-label="How to join the Omorfia Member Club"><source src="/images/video/membership-how-to-blvd.mp4" type="video/mp4"></video></div>\n<ol class="howto"><li id="how-1"><strong>Open the memberships page.</strong> Go to omorfiabeauty.nyc/memberships.</li><li id="how-2"><strong>Pick your club.</strong> Scroll to the clubs — massage, facial, mani-pedi, brow wax, blowout, cut, color and more — and tap “Join”.</li><li id="how-3"><strong>Tap “Add”.</strong> Your monthly price is shown on the button.</li><li id="how-4"><strong>Review your cart.</strong> Tap “Next”. Add more clubs if you like.</li><li id="how-5"><strong>Enter your phone or email.</strong> Then follow the checkout to start your membership.</li><li id="how-6"><strong>Enjoy member perks.</strong> Your club service every month, plus 10% off every other service and member pricing on products.</li></ol>'
+# All Access featured card at the top of /memberships/ (Nov 30 2026). All Access is sold in Meevo only, so while
+# ONLINE="blvd" (Boulevard has no All Access) its button calls the spa; with ONLINE="meevo" it opens the Meevo membership page.
+AA_CARD_BTN = (f'<a class="btn aa-f-btn" href="{html.escape(MEEVO_MEMBER_URL, quote=True)}">Start Membership</a>' if ONLINE=="meevo"
+               else '<a class="btn aa-f-btn" href="tel:{tel}">Call to Join</a>')
+AA_CARD = """
+  <div class="aa-feature" id="all-access">
+    <div class="aa-f-main">
+      <p class="aa-new">Brand new</p>
+      <h2 class="aa-f-title">All Access Membership</h2>
+      <p class="aa-f-tag">All access. Every month.</p>
+      <p class="club-price">$298<span>/month</span></p>
+      <p class="aa-f-terms">Month to month, no contract &middot; No startup fees &middot; Cancel anytime</p>
+      """+AA_CARD_BTN+"""
+    </div>
+    <div class="aa-f-side">
+      <p class="aa-f-lead">Every month includes</p>
+      <ul class="aa-f-list">
+        <li>Haircut or Blowout <span>(1 per month)</span></li>
+        <li>Massage</li>
+        <li>Manicure</li>
+        <li>Pedicure</li>
+        <li>Facial</li>
+        <li>Brow Wax</li>
+      </ul>
+      <p class="aa-f-plus"><strong>10% off</strong> retail &amp; all other services, including med spa services</p>
+    </div>
+  </div>
+"""
 MEM_VIDEO_BLVD = dict(video=dict(name="How to join the Omorfia Member Club",
   desc="A narrated walkthrough of joining an Omorfia Salon & Day Spa membership online: open the memberships page, pick a club, tap Join and Add, then check out. Month to month, no contract.",
   src="/images/video/membership-how-to-blvd.mp4", poster="/images/video/membership-how-to-blvd.jpg", date="2026-10-16", dur="PT52S"),
@@ -1537,7 +1565,7 @@ PAGES.append(dict(path="memberships",nav="Memberships",service="Spa Memberships"
   <p class="mem-thanks" id="memThanks" hidden>Thank you &mdash; your request is in. Stavros will be in touch shortly to set up your membership.</p>
 </section>
 <section class="wrap club-wrap">
-  <div class="club-head"><p class="eyebrow">Spa</p><h2>Poughkeepsie Spa Club</h2></div>
+"""+AA_CARD+"""  <div class="club-head"><p class="eyebrow">Spa</p><h2>Poughkeepsie Spa Club</h2></div>
   <div class="club-grid club-grid-4">
     <div class="club">
       <p class="eyebrow">Massage Club</p>
