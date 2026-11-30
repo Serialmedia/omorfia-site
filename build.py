@@ -341,7 +341,7 @@ HEAD = """<!DOCTYPE html>
     <a class="sh-gift" href="/gift-cards/">Gift Cards</a>
   </div>
 </header>
-<div class="float-ctas"><a class="member-float" href="__MEMBER_URL__">Start Membership</a><a class="book-float" href="{book}">Book Appointment</a></div>
+<div class="float-ctas"><a class="member-float" href="__MEMBER_URL__">Start Membership</a><a class="book-float" href="{book}">Book Appointment</a></div><script>(function(){{var f=document.querySelector('.float-ctas');if(!f||!('IntersectionObserver' in window))return;var on=new Set();var io=new IntersectionObserver(function(es){{es.forEach(function(e){{e.isIntersecting?on.add(e.target):on.delete(e.target)}});f.classList.toggle('is-hidden',on.size>0)}});document.addEventListener('DOMContentLoaded',function(){{document.querySelectorAll('.cta-pair').forEach(function(el){{io.observe(el)}})}})}})();</script>
 <main id="main">
 """
 
