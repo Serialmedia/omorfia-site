@@ -884,4 +884,4 @@ a:focus-visible,summary:focus-visible,.btn:focus-visible{outline:2px solid var(-
 }
 /* v6.1: hero wordmark stays on one line on phones */
 .hero-brand{white-space:nowrap}
-@media(max-width:700px){.hero-brand{font-size:10.5vw;letter-spacing:.12em;text-indent:.12em}}
+@media(max-width:700px){.hero-brand{font-size:13vw;letter-spacing:.12em;text-indent:.12em}}
