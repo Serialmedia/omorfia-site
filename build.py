@@ -45,7 +45,7 @@ def card_price(cash):
 _AMT = r'\$(\d{1,3}(?:,\d{3})*(?:\.\d\d)?|\d+(?:\.\d\d)?)(\+?)'
 _RANGE = re.compile(r'(?<!' + NODUAL + r')' + _AMT + r'(\s*(?:&ndash;|–|-)\s*)' + _AMT)
 _ONE = re.compile(r'(?<![' + NODUAL + r'\w])' + _AMT + r'(?!\d|,\d)')
-_SKIP_AFTER = re.compile(r'\s*(?:off\b|OFF\b|Off\b|value\b|gift card|cash\b|credit\b|<span class="pr-sep">)')
+_SKIP_AFTER = re.compile(r'\s*(?:off\b|OFF\b|Off\b|value\b|gift card|cash\b|credit\b|/\s*mo(?:nth)?\b|a month\b|per month\b|<span class="pr-sep">)')
 _SKIP_BEFORE = re.compile(r'(?:save|Save|SAVE)\s*$')
 DUAL_LOG = []   # (page, cash, card, context) — for review
 
@@ -73,8 +73,10 @@ def dual_text(s, page="", html_out=True):
         out.append(s[last:m.start()]); out.append(_dual_markup(cash_s, card_s, html_out)); last=m.end()
     out.append(s[last:]); return "".join(out)
 
+SINGLE_PAGES = {"memberships", "packages"}   # his ask Nov 30: memberships and packages show one regular price, no credit price
 def dual_html(doc, page=""):
     """Apply dual_text to text nodes only (never inside tags, scripts, styles or attributes)."""
+    if page in SINGLE_PAGES: return doc
     parts = re.split(r'(<script\b.*?</script>|<style\b.*?</style>|<[^>]+>)', doc, flags=re.S)
     for i in range(0, len(parts), 2):
         if "$" in parts[i]: parts[i] = dual_text(parts[i], page)
@@ -1200,7 +1202,7 @@ _idea("A European facial","$135 &middot; $135 gift card","Cleanse, exfoliate, fa
 _idea("A 90-minute massage","$195 &middot; $195 gift card","Full body plus real time on the shoulders, neck and back.","/massage/","Massage menu")+
 _idea("Japanese head spa","$150 &middot; $150 gift card","A meditative scalp ritual &mdash; cleanse, massage, condition. The gift they didn&rsquo;t know existed.","/japanese-head-spa/","About head spa")+
 _idea("Couples massage","$270 &middot; $270 gift card","Two massages, side by side. The anniversary and date-night favorite.","/couples-massage/","Couples massage")+
-_idea("A full spa day","$370&ndash;$550 &middot; custom gift card","Massage, facial, mani-pedi and a blowout in one booking &mdash; or the For Two package for a pair.","/packages/","Spa packages")+"""
+_idea("A full spa day","⁠$370&ndash;⁠$550 &middot; custom gift card","Massage, facial, mani-pedi and a blowout in one booking &mdash; or the For Two package for a pair.","/packages/","Spa packages")+"""
   </div>
   <p class="menu-note">Gift cards can be bought online for any amount from \u2060$50 to \u2060$500, so you can match the card to the exact service. Prices are our current menu prices; some services are &ldquo;starting at&rdquo;. Every gift card works on any service, so they can always choose something else.</p>
 </section>
@@ -1219,7 +1221,7 @@ _idea("A full spa day","$370&ndash;$550 &middot; custom gift card","Massage, fac
 """,
  kw="Spa Day Gifts in Poughkeepsie, NY &mdash; Massage &amp; Spa Gift Cards",
  faq=[("What is the best spa gift in Poughkeepsie?","A massage is our most-gifted service, followed by mani-pedis, facials and the couples massage. If you're not sure, a gift card lets them choose — it works on every service at Omorfia."),
-      ("How much is a spa day gift?","A pedicure is $45, a 60-minute massage or European facial is $135, couples massage is $270, and our spa-day packages run $370 to $550."),
+      ("How much is a spa day gift?","A pedicure is $45, a 60-minute massage or European facial is $135, couples massage is $270, and our spa-day packages run ⁠$370 to ⁠$550."),
       ("Can I buy a spa gift card online?","Yes — choose \u2060$50, \u2060$100, \u2060$250 or \u2060$500, or any custom amount from \u2060$50 to \u2060$500. It is emailed to you right after checkout. The video above shows how."),
       ("Can I gift a specific service like a massage?","Buy a custom-amount gift card for the exact price (for example $135 for a 60-minute massage), or call (845) 694-4952 and the front desk will set up a card for that service."),
       ("Where is Omorfia?","751 Dutchess Turnpike (Route 44), Poughkeepsie, NY 12603 — the grey and white building sharing a lot with Adams Fairacre Farms. Free parking, open 7 days 9 AM–8 PM.")]))
@@ -1777,7 +1779,6 @@ QUIZ_BODY = """
       <p class="qz-perk">Every club also gets an unlimited 10% off all other services and member product pricing. Month to month &mdash; no startup fee, no cancellation fee, no contract.</p>
       <a class="btn btn-outline" id="qzJoin" href="#book">Join</a>
     </div>
-    <p class="card-note">A 3% card processing fee applies to credit card payments. It is not charged on debit cards or cash.</p>
     <button type="button" class="qz-again" id="qzAgain">Retake the quiz</button>
   </div>
 </section>
@@ -1837,7 +1838,7 @@ QUIZ_BODY = """
     document.getElementById('qzWhy').textContent=why;
     document.getElementById('qzClubEy').textContent=r.lead?'Best value for you':'When you’re ready';
     document.getElementById('qzClubName').textContent=c.name;
-    document.getElementById('qzClubPrice').innerHTML=money(c.price)+c.per+' <span class="qz-cc">cash/debit &middot; '+card(c.price)+' credit</span>';
+    document.getElementById('qzClubPrice').innerHTML=money(c.price)+c.per;
     document.getElementById('qzClubDesc').textContent=c.desc;
     var j=document.getElementById('qzJoin');j.textContent='Join the '+c.name;
     j.setAttribute('data-blvd-path',c.path);j.setAttribute('data-blvd-type','MEMBERSHIP');
@@ -2117,7 +2118,7 @@ PAGES.append(topic_page("couples-massage","Couples Massage","Couples Massage","m
    "Book two massages for the same start time and tell the front desk it's a couples booking &mdash; we pair you with two therapists and set you up side by side. Each of you chooses your own style and pressure once you're on the table, so one of you can go deep tissue while the other melts into Swedish. You pay for time, not type: the same price for any style.",
    "Hot stones, amethyst crystals, Reiki or aromatherapy can be added to either table. Arrive a few minutes early, hydrate, and leave the rest to us."]),
   ("Make it a whole afternoon",[
-   "The <strong>For Two spa package ($550, a $670 value)</strong> is our most-booked couples experience: two 60-minute massages, two European facials and two spa pedicures, about three and a half hours together for $275 a person. It's the anniversary, birthday, mother-and-daughter or best-friend plan that requires zero decisions.",
+   "The <strong>For Two spa package (⁠$550, a $670 value)</strong> is our most-booked couples experience: two 60-minute massages, two European facials and two spa pedicures, about three and a half hours together for ⁠$275 a person. It's the anniversary, birthday, mother-and-daughter or best-friend plan that requires zero decisions.",
    "Couples massage is also our most-gifted service &mdash; see our <a href=\"/spa-day-gifts/\">spa day gift ideas</a> or buy a <a href=\"/gift-cards/\">gift card</a> online in a minute."]),
   ("Poughkeepsie's day spa for two",[
    "We're on Dutchess Turnpike with free parking, minutes from Arlington, Vassar and the Taconic, and open seven days a week including Sundays and evenings &mdash; so a couples massage fits a weekend, a date night or a day off without rearranging anything."])],
@@ -2126,7 +2127,7 @@ PAGES.append(topic_page("couples-massage","Couples Massage","Couples Massage","m
    ("90 Minute Massage","$195","Full body plus real time on problem areas.","$160"),
    ("120 Minute Massage","$270","Two unhurried hours, head to toe.","$235")]),
   ("For Two Package",[
-   ("For Two &mdash; Two Massages, Two Facials, Two Pedicures","$550","About 3&frac12; hours side by side &mdash; a $670 value.")]),
+   ("For Two &mdash; Two Massages, Two Facials, Two Pedicures","⁠$550","About 3&frac12; hours side by side &mdash; a $670 value.")]),
   ("Enhancements",[
    ("Hot Stones","$30","Add heated stones to either massage."),
    ("Aromatherapy","$10","Essential oils chosen for your session.")])],

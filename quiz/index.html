@@ -390,7 +390,6 @@
       <p class="qz-perk">Every club also gets an unlimited 10% off all other services and member product pricing. Month to month &mdash; no startup fee, no cancellation fee, no contract.</p>
       <a class="btn btn-outline" id="qzJoin" href="#book">Join</a>
     </div>
-    <p class="card-note">A 3% card processing fee applies to credit card payments. It is not charged on debit cards or cash.</p>
     <button type="button" class="qz-again" id="qzAgain">Retake the quiz</button>
   </div>
 </section>
@@ -450,7 +449,7 @@
     document.getElementById('qzWhy').textContent=why;
     document.getElementById('qzClubEy').textContent=r.lead?'Best value for you':'When you’re ready';
     document.getElementById('qzClubName').textContent=c.name;
-    document.getElementById('qzClubPrice').innerHTML=money(c.price)+c.per+' <span class="qz-cc">cash/debit &middot; '+card(c.price)+' credit</span>';
+    document.getElementById('qzClubPrice').innerHTML=money(c.price)+c.per;
     document.getElementById('qzClubDesc').textContent=c.desc;
     var j=document.getElementById('qzJoin');j.textContent='Join the '+c.name;
     j.setAttribute('data-blvd-path',c.path);j.setAttribute('data-blvd-type','MEMBERSHIP');
