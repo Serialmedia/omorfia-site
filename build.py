@@ -4,9 +4,11 @@ Edit constants, run `python3 build.py`, deploy /site."""
 import json, os, re, html
 
 DOMAIN   = "https://www.omorfiabeauty.nyc"   # must match the host Vercel serves (apex 30x -> www)
-BOOK_URL = "#book"      # every Book button; opens the Boulevard booking pop-up (back on until Dec 9; MEEVO_BOOK_URL kept for the switch)
+BOOK_URL = "#book"      # every Book button; Boulevard pop-up, or MEEVO_BOOK_URL when ONLINE="meevo"
 MEEVO_BOOK_URL = "https://login.meevo.com/omorfia/ob?locationId=503634"     # from the Online Booking URL from Meevo > Business Settings > Online Booking Settings (top of the Main tab)
-GIFT_URL = "#gift"     # every gift card button; goes to Meevo eGift (MEEVO_GIFT_URL)
+ONLINE = "blvd"   # "blvd": Book, gift card, membership and package buttons use the Boulevard pop-up (until Dec 8).
+                  # "meevo": they go to the Meevo links below, with the Meevo how-to videos and steps. Flip this the day before go-live.
+GIFT_URL = "#gift"     # every gift card button (Boulevard pop-up, or MEEVO_GIFT_URL when ONLINE="meevo")
 MEEVO_GIFT_URL = "https://na2.meevo.com/EgiftApp/home?tenantId=502587&locationId=503634"   # Meevo > eGift > Main (top link)
 MEEVO_MEMBER_URL = "https://login.meevo.com/omorfia/oms?locationId=503634"   # Meevo > Online Membership Settings (top link)
 NAME     = "Omorfia Salon & Day Spa"
@@ -337,11 +339,11 @@ HEAD = """<!DOCTYPE html>
   </nav>
   <div class="sh-actions">
     <a class="sh-book" href="{book}">Book</a>
-    <a class="sh-gift sh-member" href="__MEMBER_URL__">Start Membership</a>
+    <a class="sh-gift sh-member" __MEMBER_ATTR__>Start Membership</a>
     <a class="sh-gift" href="/gift-cards/">Gift Cards</a>
   </div>
 </header>
-<div class="float-ctas"><a class="member-float" href="__MEMBER_URL__">Start Membership</a><a class="book-float" href="{book}">Book Appointment</a></div><script>(function(){{var f=document.querySelector('.float-ctas');if(!f||!('IntersectionObserver' in window))return;var on=new Set();var io=new IntersectionObserver(function(es){{es.forEach(function(e){{e.isIntersecting?on.add(e.target):on.delete(e.target)}});f.classList.toggle('is-hidden',on.size>0)}});document.addEventListener('DOMContentLoaded',function(){{document.querySelectorAll('.cta-pair').forEach(function(el){{io.observe(el)}})}})}})();</script>
+<div class="float-ctas"><a class="member-float" __MEMBER_ATTR__>Start Membership</a><a class="book-float" href="{book}">Book Appointment</a></div><script>(function(){{var f=document.querySelector('.float-ctas');if(!f||!('IntersectionObserver' in window))return;var on=new Set();var io=new IntersectionObserver(function(es){{es.forEach(function(e){{e.isIntersecting?on.add(e.target):on.delete(e.target)}});f.classList.toggle('is-hidden',on.size>0)}});document.addEventListener('DOMContentLoaded',function(){{document.querySelectorAll('.cta-pair').forEach(function(el){{io.observe(el)}})}})}})();</script>
 <main id="main">
 """
 
@@ -1087,16 +1089,36 @@ PAGES.append(dict(path="specials",nav="Specials",service="New Guest Offers",
       ("How do I hear about specials first?","Follow us on Instagram — seasonal offers post there the day they launch.")]))
 
 # ---------------------------------------------------------------- gift cards
-GC_VIDEO = dict(name="How to buy an Omorfia gift card online",
+GC_VIDEO_MEEVO = dict(name="How to buy an Omorfia gift card online",
   desc="A short walkthrough of buying an Omorfia Salon & Day Spa eGift card online: open the gift card page, pick a design, add who it\u2019s for, choose \u2060$50, \u2060$100, \u2060$150, \u2060$200 or \u2060$250, and check out. The eGift card is emailed on the day you choose.",
   src="/images/video/gift-card-how-to.mp4?v=meevo", poster="/images/video/gift-card-how-to.jpg?v=meevo", date="2026-11-29", dur="PT44S")
-GC_STEPS = [
+GC_STEPS_MEEVO = [
   ("Open the gift card page","Go to omorfiabeauty.nyc/gift-cards and tap \u201cBuy a Gift Card\u201d."),
   ("Pick a design","Choose an occasion, then tap the card you like best."),
   ("Add who it's for","Enter their name, your name, a short message and both email addresses, and pick the day it should arrive."),
   ("Pick an amount","Tap \u2060$50, \u2060$100, \u2060$150, \u2060$200 or \u2060$250."),
   ("Check out","Tap \u201cCheckout\u201d, sign in or continue as a guest, and pay by card. The eGift card is emailed on the day you picked."),
 ]
+# Boulevard versions (live until Dec 8)
+GC_VIDEO_BLVD = dict(name="How to buy an Omorfia gift card online",
+  desc="A narrated walkthrough of buying an Omorfia Salon & Day Spa gift card online: open the gift card page, choose \u2060$50, \u2060$100, \u2060$250, \u2060$500 or a custom amount, add it to your cart, and check out. The gift card is emailed to you.",
+  src="/images/video/gift-card-how-to-blvd.mp4", poster="/images/video/gift-card-how-to-blvd.jpg", date="2026-10-15", dur="PT46S")
+GC_STEPS_BLVD = [
+  ("Open the gift card page","Go to omorfiabeauty.nyc/gift-cards and tap “Buy a Gift Card”."),
+  ("Pick an amount","Choose \u2060$50, \u2060$100, \u2060$250 or \u2060$500 — or tap Custom Amount and type any amount from \u2060$50 to \u2060$500."),
+  ("Add it to your cart","Tap “Add”."),
+  ("Review your cart","Tap “Next”. You can pay over time with Affirm if you like."),
+  ("Enter your phone or email","Then follow the checkout to pay."),
+  ("Get it by email","Your gift card is emailed to you — forward it, print it, or tuck it in a card."),
+]
+GC_VIDEO = GC_VIDEO_MEEVO if ONLINE=="meevo" else GC_VIDEO_BLVD
+GC_STEPS = GC_STEPS_MEEVO if ONLINE=="meevo" else GC_STEPS_BLVD
+GC_FAQ_TOP_MEEVO = [("How do I buy an Omorfia gift card online?","Tap “Buy a Gift Card”, enter who it is for and their email, pick an amount or type your own, then tap Checkout and pay by card. The gift card is emailed on the day you choose."),
+      ("What amounts are available?","Online: tap \u2060$25, \u2060$50, \u2060$75, \u2060$100 or \u2060$150, or type any amount you like. You can also buy one at the front desk."),]
+GC_FAQ_TOP_BLVD = [("How do I buy an Omorfia gift card online?","Tap “Buy a Gift Card”, choose an amount (or enter a custom amount from \u2060$50 to \u2060$500), tap Add, then Next, enter your phone or email and check out. The gift card is emailed to you. The video above walks through it."),
+      ("What amounts are available?","Online: \u2060$50, \u2060$100, \u2060$250 or \u2060$500, or tap Custom Amount and enter anything from \u2060$50 to \u2060$500. For more than \u2060$500, buy two cards or call the front desk."),]
+GC_FAQ_TOP = GC_FAQ_TOP_MEEVO if ONLINE=="meevo" else GC_FAQ_TOP_BLVD
+GC_FAQ_PAY = [] if ONLINE=="meevo" else [("Can I pay over time?","Yes — Affirm is offered at checkout for eligible purchases.")]
 def video_block(heading="Watch: buy a gift card in under a minute"):
     v = GC_VIDEO
     return (f'<section class="wrap gc-video"><p class="eyebrow">How it works</p><h2>{heading}</h2>'
@@ -1146,10 +1168,10 @@ PAGES.append(dict(path="gift-cards",nav="Gift Cards",service="Gift Cards",
 <section class="wrap related"><p class="eyebrow">Gift ideas</p><h2>Not sure what to give?</h2><p class="related-links"><a href="/spa-day-gifts/">Spa day gift ideas</a> &middot; <a href="/packages/">Spa packages</a> &middot; <a href="/couples-massage/">Couples massage</a> &middot; <a href="/memberships/">Memberships</a></p></section>
 """,
  kw="Gift Cards in Poughkeepsie, NY &mdash; Salon &amp; Spa Gift Cards",
- faq=[("How do I buy an Omorfia gift card online?","Tap “Buy a Gift Card”, enter who it is for and their email, pick an amount or type your own, then tap Checkout and pay by card. The gift card is emailed on the day you choose."),
-      ("What amounts are available?","Online: tap \u2060$25, \u2060$50, \u2060$75, \u2060$100 or \u2060$150, or type any amount you like. You can also buy one at the front desk."),
+ faq=GC_FAQ_TOP+[
       ("What can a gift card be used for?","Every service, package and product at Omorfia — hair, massage, facials, nails, waxing, lashes, brows and spa-day packages."),
       ("Do gift cards expire?","Ask the front desk for current terms — we keep them as generous as New York law allows."),
+     ]+GC_FAQ_PAY+[
       ("Can I buy a gift card in person?","Yes — at the front desk, 751 Dutchess Turnpike, Poughkeepsie, open seven days 9 AM–8 PM, or call (845) 694-4952.")]))
 
 # ---------------------------------------------------------------- spa day gifts (gift guide / SEO landing page)
@@ -1485,11 +1507,18 @@ PAGES.append(dict(path="packages",nav="Packages",service="Spa Packages",
       ("Are packages good gifts?","The best. A packaged spa day is the most-loved gift card we sell — see our gift cards page.")]))
 
 # ---------------------------------------------------------------- memberships
-PAGES.append(dict(path="memberships",nav="Memberships",service="Spa Memberships",
- video=dict(name="How to join the Omorfia Member Club",
+MEM_VIDEO_MEEVO = dict(video=dict(name="How to join the Omorfia Member Club",
   desc="A short walkthrough of joining an Omorfia Salon & Day Spa membership online: tap Start Membership, pick your membership, choose a start date, log in or create your account, then add your card. Month to month, no contract.",
   src="/images/video/membership-how-to.mp4?v=meevo", poster="/images/video/membership-how-to.jpg?v=meevo", date="2026-11-29", dur="PT42S"),
- howto=("How to join the Omorfia Member Club online", [('Tap “Start Membership”', 'It’s at the top of every page on omorfiabeauty.nyc.'), ('Pick your membership', 'All Access, Blowout, Color Retouch, Facial and more. Each card shows the monthly price and what’s included.'), ('Choose a start date', 'Tick “Buy Membership For Myself”, or enter the member’s name, email and phone.'), ('Log in or create your account', 'New to Omorfia? Enter your email under New Client and we’ll guide you.'), ('Add your card and confirm', 'Your membership starts on the date you picked.'), ('Enjoy member perks', 'Your club service every month, plus 10% off every other service and member pricing on products.')]),
+ howto=("How to join the Omorfia Member Club online", [('Tap “Start Membership”', 'It’s at the top of every page on omorfiabeauty.nyc.'), ('Pick your membership', 'All Access, Blowout, Color Retouch, Facial and more. Each card shows the monthly price and what’s included.'), ('Choose a start date', 'Tick “Buy Membership For Myself”, or enter the member’s name, email and phone.'), ('Log in or create your account', 'New to Omorfia? Enter your email under New Client and we’ll guide you.'), ('Add your card and confirm', 'Your membership starts on the date you picked.'), ('Enjoy member perks', 'Your club service every month, plus 10% off every other service and member pricing on products.')]))
+MEM_HOWTO_MEEVO = '<div class="vid"><video controls playsinline preload="none" poster="/images/video/membership-how-to.jpg?v=meevo" width="1280" height="720" aria-label="How to join the Omorfia Member Club"><source src="/images/video/membership-how-to.mp4?v=meevo" type="video/mp4"></video></div>\n<ol class="howto"><li id="how-1"><strong>Tap &ldquo;Start Membership&rdquo;.</strong> It&rsquo;s at the top of every page on omorfiabeauty.nyc.</li><li id="how-2"><strong>Pick your membership.</strong> All Access, Blowout, Color Retouch, Facial and more. Each card shows the monthly price and what&rsquo;s included.</li><li id="how-3"><strong>Choose a start date.</strong> Tick &ldquo;Buy Membership For Myself&rdquo;, or enter the member&rsquo;s name, email and phone.</li><li id="how-4"><strong>Log in or create your account.</strong> New to Omorfia? Enter your email under New Client and we&rsquo;ll guide you.</li><li id="how-5"><strong>Add your card and confirm.</strong> Your membership starts on the date you picked.</li><li id="how-6"><strong>Enjoy member perks.</strong> Your club service every month, plus 10% off every other service and member pricing on products.</li></ol>'
+MEM_HOWTO_BLVD = '<div class="vid"><video controls playsinline preload="none" poster="/images/video/membership-how-to-blvd.jpg" width="1280" height="720" aria-label="How to join the Omorfia Member Club"><source src="/images/video/membership-how-to-blvd.mp4" type="video/mp4"></video></div>\n<ol class="howto"><li id="how-1"><strong>Open the memberships page.</strong> Go to omorfiabeauty.nyc/memberships.</li><li id="how-2"><strong>Pick your club.</strong> Scroll to the clubs — massage, facial, mani-pedi, brow wax, blowout, cut, color and more — and tap “Join”.</li><li id="how-3"><strong>Tap “Add”.</strong> Your monthly price is shown on the button.</li><li id="how-4"><strong>Review your cart.</strong> Tap “Next”. Add more clubs if you like.</li><li id="how-5"><strong>Enter your phone or email.</strong> Then follow the checkout to start your membership.</li><li id="how-6"><strong>Enjoy member perks.</strong> Your club service every month, plus 10% off every other service and member pricing on products.</li></ol>'
+MEM_VIDEO_BLVD = dict(video=dict(name="How to join the Omorfia Member Club",
+  desc="A narrated walkthrough of joining an Omorfia Salon & Day Spa membership online: open the memberships page, pick a club, tap Join and Add, then check out. Month to month, no contract.",
+  src="/images/video/membership-how-to-blvd.mp4", poster="/images/video/membership-how-to-blvd.jpg", date="2026-10-16", dur="PT52S"),
+ howto=("How to join the Omorfia Member Club online", [('Open the memberships page', 'Go to omorfiabeauty.nyc/memberships.'), ('Pick your club', 'Scroll to the clubs — massage, facial, mani-pedi, brow wax, blowout, cut, color and more — and tap “Join”.'), ('Tap “Add”', 'Your monthly price is shown on the button.'), ('Review your cart', 'Tap “Next”. Add more clubs if you like.'), ('Enter your phone or email', 'Then follow the checkout to start your membership.'), ('Enjoy member perks', 'Your club service every month, plus 10% off every other service and member pricing on products.')]))
+PAGES.append(dict(path="memberships",nav="Memberships",service="Spa Memberships",
+ **(MEM_VIDEO_MEEVO if ONLINE=="meevo" else MEM_VIDEO_BLVD),
  kw="Spa &amp; Salon Memberships in Poughkeepsie, NY",
  faq=[("Is there a contract or startup fee?","No. Omorfia memberships are month to month with no startup fee, no cancellation fee and no contract."),
       ("How do I cancel?","Call Stavros directly at (845) 694-4952 and it's done — no questions asked."),
@@ -1565,8 +1594,7 @@ PAGES.append(dict(path="memberships",nav="Memberships",service="Spa Memberships"
   <p class="club-foot">Every club includes an unlimited 10% off all other salon &amp; spa services and special member pricing on products. Month to month &mdash; no startup fee, no cancellation fee, no contract. <span class="club-fine">Memberships are applicable with participating service providers only.</span></p>
 </section>
 <section class="wrap gc-video"><p class="eyebrow">How it works</p><h2>Watch: join in under a minute</h2>
-<div class="vid"><video controls playsinline preload="none" poster="/images/video/membership-how-to.jpg?v=meevo" width="1280" height="720" aria-label="How to join the Omorfia Member Club"><source src="/images/video/membership-how-to.mp4?v=meevo" type="video/mp4"></video></div>
-<ol class="howto"><li id="how-1"><strong>Tap &ldquo;Start Membership&rdquo;.</strong> It&rsquo;s at the top of every page on omorfiabeauty.nyc.</li><li id="how-2"><strong>Pick your membership.</strong> All Access, Blowout, Color Retouch, Facial and more. Each card shows the monthly price and what&rsquo;s included.</li><li id="how-3"><strong>Choose a start date.</strong> Tick &ldquo;Buy Membership For Myself&rdquo;, or enter the member&rsquo;s name, email and phone.</li><li id="how-4"><strong>Log in or create your account.</strong> New to Omorfia? Enter your email under New Client and we&rsquo;ll guide you.</li><li id="how-5"><strong>Add your card and confirm.</strong> Your membership starts on the date you picked.</li><li id="how-6"><strong>Enjoy member perks.</strong> Your club service every month, plus 10% off every other service and member pricing on products.</li></ol></section>
+"""+(MEM_HOWTO_MEEVO if ONLINE=="meevo" else MEM_HOWTO_BLVD)+"""</section>
 <div class="tmodal" id="join-modal" role="dialog" aria-modal="true" aria-label="Become a Member" hidden>
   <div class="tm-back" data-tclose></div>
   <div class="tm-card tm-solo tm-form">
@@ -2499,6 +2527,8 @@ OFFER_POP = f"""
 # ---------------------------------------------------------------- holiday gift card popup (site-wide, Nov 2026)
 # Replaces OFFER_POP while ACTIVE_POP = "gift". Set ACTIVE_POP = "offer" to bring back the OMORFIA10 sign-up popup.
 ACTIVE_POP = "gift"
+MEMBER_ATTR = (f'href="{html.escape(MEEVO_MEMBER_URL, quote=True)}"' if ONLINE=="meevo"
+               else 'href="#book" data-blvd-path="/cart/menu/Other Memberships" data-blvd-type="MEMBERSHIP"')
 GIFT_BLVD_URL = "https://www.joinblvd.com/booking/businesses/549d4738-8602-4141-b4b4-f1b11bb4f2a4/widget#/cart/menu/Gift%20Cards/GIFT_CARD"
 GIFT_POP = f"""
 <div class="gift-pop" id="giftPop" role="dialog" aria-modal="true" aria-label="Holiday gift cards" hidden>
@@ -2506,7 +2536,7 @@ GIFT_POP = f"""
   <div class="gp-card">
     <button class="gp-x" data-close aria-label="Close">&times;</button>
     <img class="gp-img" src="/images/gift-a-spa-day.webp" width="1080" height="1350" alt="For the ones you love: gift a spa day for them. Hair, massage, facials, nails and spa days. Buy online, emailed in a minute. Omorfia Salon &amp; Day Spa, Poughkeepsie.">
-    <a class="gp-buy" href="#gift" data-blvd-path="/cart/menu/Gift%20Cards" data-blvd-type="GIFT_CARD" data-fallback="{MEEVO_GIFT_URL}">Buy now</a>
+    <a class="gp-buy" href="#gift" data-blvd-path="/cart/menu/Gift%20Cards" data-blvd-type="GIFT_CARD" data-fallback="{MEEVO_GIFT_URL if ONLINE=="meevo" else GIFT_BLVD_URL}">Buy now</a>
   </div>
 </div>
 <script>
@@ -2545,7 +2575,7 @@ AA_POP = f"""
     </ul>
     <p class="aa-plus">+ 10% off all other services and retail, including med spa services</p>
     <p class="aa-terms">Month to month, no contract &middot; No commitments &middot; No startup fees &middot; Cancel anytime</p>
-    <a class="gp-buy aa-buy" href="{html.escape(MEEVO_MEMBER_URL, quote=True)}">Start Membership</a>
+    <a class="gp-buy aa-buy" {MEMBER_ATTR}>Start Membership</a>
     <button class="aa-later" type="button" data-close>Not now</button>
   </div>
 </div>
@@ -2625,18 +2655,23 @@ BLVD_JS = """<script>
     }
     return false;
   }
-  var MEEVO='__MEEVO__', GIFT='__MEEVO_GIFT__', MEMBER='__MEEVO_MEMBER__';
+  var MEEVO='__MEEVO__', GIFT='__MEEVO_GIFT__', MEMBER='__MEEVO_MEMBER__', ONLINE='__ONLINE__';
   document.addEventListener('click',function(e){
     var a=e.target.closest('a[href="#book"],a[href="#gift"],[data-blvd-path]');
     if(!a)return;
     e.preventDefault();
     var href=a.getAttribute('href')||'', type=a.getAttribute('data-blvd-type')||'';
-    if(href==='#gift'||type==='GIFT_CARD'){window.location.href=GIFT||TEL;return;}
-    if(type==='MEMBERSHIP'){window.location.href=MEMBER||TEL;return;}
-    // Book buttons and spa-day packages open Boulevard's booking pop-up again (Boulevard stays on until Dec 9)
+    if(ONLINE==='meevo'){
+      if(href==='#gift'||type==='GIFT_CARD'){window.location.href=GIFT||TEL;return;}
+      if(type==='MEMBERSHIP'){window.location.href=MEMBER||TEL;return;}
+      if(type==='PACKAGE'){window.location.href=TEL;return;}   // packages aren't set up in Meevo yet: call the spa
+      window.location.href=MEEVO||TEL;return;
+    }
+    // Boulevard pop-up for booking, gift cards, memberships and packages (until Dec 8)
     var opts={path:a.getAttribute('data-blvd-path'),type:type};
-    if(!opts.path){opts={path:'/cart/menu',type:'SELF_VISIT'};}   // reset: widget otherwise reopens on the last screen
-    if(!openWidget(opts)){window.location.href=TEL;}
+    if(href==='#gift'&&!opts.path){opts={path:'/cart/menu/Gift%20Cards',type:'GIFT_CARD'};}
+    if(!opts.path){opts={path:'/cart/menu',type:'SELF_VISIT'};}   // reset: widget otherwise reopens on the last screen (e.g. gift cards)
+    if(!openWidget(opts)){window.location.href=a.getAttribute('data-fallback')||TEL;}
   });
 })();
 </script>"""
@@ -2651,9 +2686,9 @@ def kw_h1(body, kw):
 BOOK_BTN_RE = re.compile(r'<a class="btn btn-primary" href="#book">[^<]*</a>')
 def add_member_buttons(doc):
     """Put a Start Membership button next to every plain Book button (and fill the header/float links)."""
-    mem = html.escape(MEEVO_MEMBER_URL, quote=True)
-    doc = BOOK_BTN_RE.sub(lambda m: f'<span class="cta-pair">{m.group(0)}<a class="btn btn-outline btn-member" href="{mem}">Start Membership</a></span>', doc)
-    return doc.replace("__MEMBER_URL__", mem)
+    mem = MEMBER_ATTR
+    doc = BOOK_BTN_RE.sub(lambda m: f'<span class="cta-pair">{m.group(0)}<a class="btn btn-outline btn-member" {mem}>Start Membership</a></span>', doc)
+    return doc.replace("__MEMBER_ATTR__", mem)
 
 def render(p):
     canon=DOMAIN+"/"+(p["path"]+"/" if p["path"] else "")
@@ -2668,7 +2703,7 @@ def render(p):
     doc+=body
     doc+=FOOT.format(book=BOOK_URL,tel=PHONE_TEL,phone=PHONE,street=STREET,
                      city=CITY,state=STATE,zip=ZIP)
-    doc=doc.replace("</body>", (GIFT_POP+AA_POP if ACTIVE_POP=="gift" else OFFER_POP.replace("{book}",BOOK_URL))+BLVD_JS.replace("__MEEVO__",MEEVO_BOOK_URL.replace("'","%27")).replace("__MEEVO_GIFT__",MEEVO_GIFT_URL.replace("'","%27")).replace("__MEEVO_MEMBER__",MEEVO_MEMBER_URL.replace("'","%27"))+"</body>")
+    doc=doc.replace("</body>", (GIFT_POP+AA_POP if ACTIVE_POP=="gift" else OFFER_POP.replace("{book}",BOOK_URL))+BLVD_JS.replace("__MEEVO__",MEEVO_BOOK_URL.replace("'","%27")).replace("__MEEVO_GIFT__",MEEVO_GIFT_URL.replace("'","%27")).replace("__MEEVO_MEMBER__",MEEVO_MEMBER_URL.replace("'","%27")).replace("__ONLINE__",ONLINE)+"</body>")
     doc=add_member_buttons(doc)
     d=os.path.join(OUT,p["path"]) if p["path"] else OUT
     os.makedirs(d,exist_ok=True)
