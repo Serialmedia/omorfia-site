@@ -916,3 +916,7 @@ video,iframe,embed,object{max-width:100%}
 .pl-row>.pl-name{min-width:0}.pl-row>.pl-price{flex-shrink:0}
 h1,h2,h3,h4,p,li,dd,dt,blockquote,figcaption{overflow-wrap:break-word}
 @media(max-width:640px){.pr{white-space:normal}.pr-cash,.pr-card{white-space:nowrap}}
+/* footer: stack on tablets and phones (it stayed 4 columns and squeezed) */
+.foot-brand{white-space:nowrap}
+@media(max-width:900px){.foot-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:32px 26px}.foot-grid>:first-child{grid-column:1/-1}}
+@media(max-width:640px){.foot-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 22px}}
