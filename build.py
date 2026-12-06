@@ -6,7 +6,7 @@ import json, os, re, html
 DOMAIN   = "https://www.omorfiabeauty.nyc"   # must match the host Vercel serves (apex 30x -> www)
 BOOK_URL = "#book"      # every Book button; Boulevard pop-up, or MEEVO_BOOK_URL when ONLINE="meevo"
 MEEVO_BOOK_URL = "https://login.meevo.com/omorfia/ob?locationId=503634"     # from the Online Booking URL from Meevo > Business Settings > Online Booking Settings (top of the Main tab)
-ONLINE = "blvd"   # "blvd": Book, gift card, membership and package buttons use the Boulevard pop-up (until Dec 8).
+ONLINE = "meevo"   # "meevo": Book, gift card, membership and package buttons use Meevo (from go-live, Dec 7).
                   # "meevo": they go to the Meevo links below, with the Meevo how-to videos and steps. Flip this the day before go-live.
 GIFT_URL = "#gift"     # every gift card button (Boulevard pop-up, or MEEVO_GIFT_URL when ONLINE="meevo")
 MEEVO_GIFT_URL = "https://na2.meevo.com/EgiftApp/home?tenantId=502587&locationId=503634"   # Meevo > eGift > Main (top link)
