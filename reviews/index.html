@@ -387,7 +387,7 @@
   <div class="gp-card">
     <button class="gp-x" data-close aria-label="Close">&times;</button>
     <img class="gp-img" src="/images/gift-a-spa-day.webp" width="1080" height="1350" alt="For the ones you love: gift a spa day for them. Hair, massage, facials, nails and spa days. Buy online, emailed in a minute. Omorfia Salon &amp; Day Spa, Poughkeepsie.">
-    <a class="gp-buy" href="#gift" data-blvd-path="/cart/menu/Gift%20Cards" data-blvd-type="GIFT_CARD" data-fallback="https://na2.meevo.com/EgiftApp/home?tenantId=502587&locationId=503634">Buy now</a>
+    <a class="gp-buy" href="#gift" data-blvd-path="/cart/menu/Gift%20Cards" data-blvd-type="GIFT_CARD" data-fallback="https://login.meevo.com/omorfia/egft?locationId=503634">Buy now</a>
   </div>
 </div>
 <script>
@@ -452,7 +452,7 @@
     }
     return false;
   }
-  var MEEVO='https://login.meevo.com/omorfia/ob?locationId=503634', GIFT='https://na2.meevo.com/EgiftApp/home?tenantId=502587&locationId=503634', MEMBER='https://login.meevo.com/omorfia/oms?locationId=503634', ONLINE='meevo';
+  var MEEVO='https://login.meevo.com/omorfia/ob?locationId=503634', GIFT='https://login.meevo.com/omorfia/egft?locationId=503634', MEMBER='https://login.meevo.com/omorfia/oms?locationId=503634', ONLINE='meevo';
   document.addEventListener('click',function(e){
     var a=e.target.closest('a[href="#book"],a[href="#gift"],[data-blvd-path]');
     if(!a)return;
@@ -461,7 +461,7 @@
     if(ONLINE==='meevo'){
       if(href==='#gift'||type==='GIFT_CARD'){window.location.href=GIFT||TEL;return;}
       if(type==='MEMBERSHIP'){window.location.href=MEMBER||TEL;return;}
-      if(type==='PACKAGE'){window.location.href=TEL;return;}   // packages aren't set up in Meevo yet: call the spa
+      if(type==='PACKAGE'){window.location.href=GIFT||TEL;return;}   // packages sell through Meevo's eGift store (Package tab)
       window.location.href=MEEVO||TEL;return;
     }
     // Boulevard pop-up for booking, gift cards, memberships and packages (until Dec 8)

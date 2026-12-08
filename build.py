@@ -9,7 +9,7 @@ MEEVO_BOOK_URL = "https://login.meevo.com/omorfia/ob?locationId=503634"     # fr
 ONLINE = "meevo"   # "meevo": Book, gift card, membership and package buttons use Meevo (from go-live, Dec 7).
                   # "meevo": they go to the Meevo links below, with the Meevo how-to videos and steps. Flip this the day before go-live.
 GIFT_URL = "#gift"     # every gift card button (Boulevard pop-up, or MEEVO_GIFT_URL when ONLINE="meevo")
-MEEVO_GIFT_URL = "https://na2.meevo.com/EgiftApp/home?tenantId=502587&locationId=503634"   # Meevo > eGift > Main (top link)
+MEEVO_GIFT_URL = "https://login.meevo.com/omorfia/egft?locationId=503634"   # Meevo eGift store (gift cards + packages). The older EgiftApp link shows "not accepting eGift purchases".
 MEEVO_MEMBER_URL = "https://login.meevo.com/omorfia/oms?locationId=503634"   # Meevo > Online Membership Settings (top link)
 NAME     = "Omorfia Salon & Day Spa"
 ALT_NAME = "Omorfia Salon & Spa"              # name as it appears on the Google Business Profile
@@ -2693,7 +2693,7 @@ BLVD_JS = """<script>
     if(ONLINE==='meevo'){
       if(href==='#gift'||type==='GIFT_CARD'){window.location.href=GIFT||TEL;return;}
       if(type==='MEMBERSHIP'){window.location.href=MEMBER||TEL;return;}
-      if(type==='PACKAGE'){window.location.href=TEL;return;}   // packages aren't set up in Meevo yet: call the spa
+      if(type==='PACKAGE'){window.location.href=GIFT||TEL;return;}   // packages sell through Meevo's eGift store (Package tab)
       window.location.href=MEEVO||TEL;return;
     }
     // Boulevard pop-up for booking, gift cards, memberships and packages (until Dec 8)
