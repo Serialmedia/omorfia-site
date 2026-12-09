@@ -30,7 +30,7 @@ PRICE_RANGE = "$20 - $450"
 # ---------------------------------------------------------------- card pricing (NY surcharge disclosure)
 # Every price on the site is the CASH price. At build time each one is shown with its CARD price
 # (cash x (1 + CARD_SURCHARGE), rounded to the cent). Change the rate or wording here only.
-CARD_SURCHARGE = 0.02
+CARD_SURCHARGE = 0.03   # Boulevard card fee (3%). Set to 2% on Dec 8 to match Meevo; that switch was cancelled.
 CARD_NOTICE = (f"A {CARD_SURCHARGE*100:g}% card processing fee applies to credit card payments. "
                "It is not charged on debit cards or cash. Prices shown as cash/debit · credit.")
 CASH_LABEL = "cash/debit"   # word shown after the base price (same price for debit)
@@ -798,7 +798,7 @@ PAGES.append(service_page("hair","Hair","Hair Salon",
    ("Magic Sleek Treatment","$300+","Salon-grade straightening system for lasting sleekness."),
    ("B Blowout","$250+","Professional smoothing blowout for long-wear frizz control.")]),
   ("Treatments",[
-   ("Scalp Treatment","$50+","Exfoliate and rebalance where healthy hair starts."),
+   ("Scalp Treatment","$35+","Exfoliate and rebalance where healthy hair starts."),
    ("Conditioning Treatment","$40+","Deep moisture for dry, thirsty hair."),
    ("Deep Conditioning Mask","$50+","An intensive mask for serious repair."),
    ("Olaplex Hair Treatment","$50+","Bond-rebuilding repair for color-treated hair."),
@@ -1471,7 +1471,7 @@ PAGES.append(dict(path="packages",nav="Packages",service="Spa Packages",
         <li>Wash &amp; Blowout</li>
       </ul>
       <p class="pkg-desc">The complete spa day &mdash; massage, facial, hands, feet, and a blowout to finish. Everything people mean when they say &ldquo;spa day.&rdquo;</p>
-      <a class="btn btn-primary" __PKG_p_74231a9e-5a21-43b6-af37-7432227b2256__ data-pkg-buy>Buy the Classic Spa Day</a>
+      <a class="btn btn-primary" __PKG_p_74231a9e-5a21-43b6-af37-7432227b2256__ data-pkg-buy>Book the Spa Day</a>
     </div>
     <div class="pkg pkg-featured">
       <p class="eyebrow">Full Spa Day</p>
@@ -1486,7 +1486,7 @@ PAGES.append(dict(path="packages",nav="Packages",service="Spa Packages",
         <li>Brow Wax</li>
       </ul>
       <p class="pkg-desc">The Classic Spa Day with a longer massage and brows done &mdash; the whole day, head to toe, at the biggest saving on a single-guest package.</p>
-      <a class="btn btn-primary" __PKG_p_4fe93157-a423-448f-b6c8-281520f17191__ data-pkg-buy>Buy the Full Spa Day</a>
+      <a class="btn btn-primary" __PKG_p_4fe93157-a423-448f-b6c8-281520f17191__ data-pkg-buy>Book the Spa Day</a>
     </div>
     <div class="pkg">
       <p class="eyebrow">For Two</p>
@@ -1498,7 +1498,7 @@ PAGES.append(dict(path="packages",nav="Packages",service="Spa Packages",
         <li>Two Spa Pedicures</li>
       </ul>
       <p class="pkg-desc">Couples, mother and daughter, best friends, the bride and her maid of honor &mdash; the same day, together, at $275 a person.</p>
-      <a class="btn btn-primary" __PKG_p_58a5977c-5af7-444e-aa97-b0af550f93ca__ data-pkg-buy>Buy For Two</a>
+      <a class="btn btn-primary" __PKG_p_58a5977c-5af7-444e-aa97-b0af550f93ca__ data-pkg-buy>Book the Spa Day</a>
     </div>
   </div>
   <p class="pkg-foot">Every package prices well below its &agrave; la carte total. Swap a service or add on &mdash; the front desk will price it. Gifting a spa day? Packages are the most-loved <a href="/gift-cards/">gift cards</a> we sell.</p>
