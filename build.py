@@ -1471,7 +1471,7 @@ PAGES.append(dict(path="packages",nav="Packages",service="Spa Packages",
         <li>Wash &amp; Blowout</li>
       </ul>
       <p class="pkg-desc">The complete spa day &mdash; massage, facial, hands, feet, and a blowout to finish. Everything people mean when they say &ldquo;spa day.&rdquo;</p>
-      <a class="btn btn-primary" __PKG_p_74231a9e-5a21-43b6-af37-7432227b2256__ data-pkg-buy>Buy the Classic Spa Day</a>
+      <a class="btn btn-primary" __PKG_p_74231a9e-5a21-43b6-af37-7432227b2256__ data-pkg-buy>Book the Spa Day</a>
     </div>
     <div class="pkg pkg-featured">
       <p class="eyebrow">Full Spa Day</p>
@@ -1486,7 +1486,7 @@ PAGES.append(dict(path="packages",nav="Packages",service="Spa Packages",
         <li>Brow Wax</li>
       </ul>
       <p class="pkg-desc">The Classic Spa Day with a longer massage and brows done &mdash; the whole day, head to toe, at the biggest saving on a single-guest package.</p>
-      <a class="btn btn-primary" __PKG_p_4fe93157-a423-448f-b6c8-281520f17191__ data-pkg-buy>Buy the Full Spa Day</a>
+      <a class="btn btn-primary" __PKG_p_4fe93157-a423-448f-b6c8-281520f17191__ data-pkg-buy>Book the Spa Day</a>
     </div>
     <div class="pkg">
       <p class="eyebrow">For Two</p>
@@ -1498,7 +1498,7 @@ PAGES.append(dict(path="packages",nav="Packages",service="Spa Packages",
         <li>Two Spa Pedicures</li>
       </ul>
       <p class="pkg-desc">Couples, mother and daughter, best friends, the bride and her maid of honor &mdash; the same day, together, at $275 a person.</p>
-      <a class="btn btn-primary" __PKG_p_58a5977c-5af7-444e-aa97-b0af550f93ca__ data-pkg-buy>Buy For Two</a>
+      <a class="btn btn-primary" __PKG_p_58a5977c-5af7-444e-aa97-b0af550f93ca__ data-pkg-buy>Book the Spa Day</a>
     </div>
   </div>
   <p class="pkg-foot">Every package prices well below its &agrave; la carte total. Swap a service or add on &mdash; the front desk will price it. Gifting a spa day? Packages are the most-loved <a href="/gift-cards/">gift cards</a> we sell.</p>
