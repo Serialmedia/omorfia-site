@@ -6,6 +6,7 @@ import json, os, re, html
 DOMAIN   = "https://www.omorfiabeauty.nyc"   # must match the host Vercel serves (apex 30x -> www)
 BOOK_URL = "#book"      # every Book button; Boulevard pop-up, or MEEVO_BOOK_URL when ONLINE="meevo"
 MEEVO_BOOK_URL = "https://login.meevo.com/omorfia/ob?locationId=503634"     # from the Online Booking URL from Meevo > Business Settings > Online Booking Settings (top of the Main tab)
+BOOK_ONLINE = "blvd"   # plain Book buttons only: "blvd" = Boulevard pop-up (his ask Dec 9), "meevo" = MEEVO_BOOK_URL. Gift cards, memberships, packages follow ONLINE.
 ONLINE = "meevo"   # "meevo": Book, gift card, membership and package buttons use Meevo (from go-live, Dec 7).
                   # "meevo": they go to the Meevo links below, with the Meevo how-to videos and steps. Flip this the day before go-live.
 GIFT_URL = "#gift"     # every gift card button (Boulevard pop-up, or MEEVO_GIFT_URL when ONLINE="meevo")
@@ -2684,7 +2685,7 @@ BLVD_JS = """<script>
     }
     return false;
   }
-  var MEEVO='__MEEVO__', GIFT='__MEEVO_GIFT__', MEMBER='__MEEVO_MEMBER__', ONLINE='__ONLINE__';
+  var MEEVO='__MEEVO__', GIFT='__MEEVO_GIFT__', MEMBER='__MEEVO_MEMBER__', ONLINE='__ONLINE__', BOOK='__BOOK__';
   document.addEventListener('click',function(e){
     var a=e.target.closest('a[href="#book"],a[href="#gift"],[data-blvd-path]');
     if(!a)return;
@@ -2694,7 +2695,7 @@ BLVD_JS = """<script>
       if(href==='#gift'||type==='GIFT_CARD'){window.location.href=GIFT||TEL;return;}
       if(type==='MEMBERSHIP'){window.location.href=MEMBER||TEL;return;}
       if(type==='PACKAGE'){window.location.href=GIFT||TEL;return;}   // packages sell through Meevo's eGift store (Package tab)
-      window.location.href=MEEVO||TEL;return;
+      if(BOOK!=='blvd'){window.location.href=MEEVO||TEL;return;}
     }
     // Boulevard pop-up for booking, gift cards, memberships and packages (until Dec 8)
     var opts={path:a.getAttribute('data-blvd-path'),type:type};
@@ -2733,7 +2734,7 @@ def render(p):
     doc+=FOOT.format(book=BOOK_URL,tel=PHONE_TEL,phone=PHONE,street=STREET,
                      city=CITY,state=STATE,zip=ZIP)
     doc=doc.replace("__MEEVO_PKG__", MEEVO_GIFT_URL.replace("&","&amp;") if ONLINE=="meevo" else BOOK_URL)   # package Buy buttons: a plain link to Meevo eGift, so no script, cache or pop-up can stop it
-    doc=doc.replace("</body>", (GIFT_POP+AA_POP if ACTIVE_POP=="gift" else OFFER_POP.replace("{book}",BOOK_URL))+BLVD_JS.replace("__MEEVO__",MEEVO_BOOK_URL.replace("'","%27")).replace("__MEEVO_GIFT__",MEEVO_GIFT_URL.replace("'","%27")).replace("__MEEVO_MEMBER__",MEEVO_MEMBER_URL.replace("'","%27")).replace("__ONLINE__",ONLINE)+"</body>")
+    doc=doc.replace("</body>", (GIFT_POP+AA_POP if ACTIVE_POP=="gift" else OFFER_POP.replace("{book}",BOOK_URL))+BLVD_JS.replace("__MEEVO__",MEEVO_BOOK_URL.replace("'","%27")).replace("__MEEVO_GIFT__",MEEVO_GIFT_URL.replace("'","%27")).replace("__MEEVO_MEMBER__",MEEVO_MEMBER_URL.replace("'","%27")).replace("__ONLINE__",ONLINE).replace("__BOOK__",BOOK_ONLINE)+"</body>")
     doc=add_member_buttons(doc)
     d=os.path.join(OUT,p["path"]) if p["path"] else OUT
     os.makedirs(d,exist_ok=True)

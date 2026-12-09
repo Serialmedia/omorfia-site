@@ -637,7 +637,7 @@
     }
     return false;
   }
-  var MEEVO='https://login.meevo.com/omorfia/ob?locationId=503634', GIFT='https://login.meevo.com/omorfia/egft?locationId=503634', MEMBER='https://login.meevo.com/omorfia/oms?locationId=503634', ONLINE='meevo';
+  var MEEVO='https://login.meevo.com/omorfia/ob?locationId=503634', GIFT='https://login.meevo.com/omorfia/egft?locationId=503634', MEMBER='https://login.meevo.com/omorfia/oms?locationId=503634', ONLINE='meevo', BOOK='blvd';
   document.addEventListener('click',function(e){
     var a=e.target.closest('a[href="#book"],a[href="#gift"],[data-blvd-path]');
     if(!a)return;
@@ -647,7 +647,7 @@
       if(href==='#gift'||type==='GIFT_CARD'){window.location.href=GIFT||TEL;return;}
       if(type==='MEMBERSHIP'){window.location.href=MEMBER||TEL;return;}
       if(type==='PACKAGE'){window.location.href=GIFT||TEL;return;}   // packages sell through Meevo's eGift store (Package tab)
-      window.location.href=MEEVO||TEL;return;
+      if(BOOK!=='blvd'){window.location.href=MEEVO||TEL;return;}
     }
     // Boulevard pop-up for booking, gift cards, memberships and packages (until Dec 8)
     var opts={path:a.getAttribute('data-blvd-path'),type:type};
