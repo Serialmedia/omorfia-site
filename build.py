@@ -30,7 +30,7 @@ PRICE_RANGE = "$20 - $450"
 # ---------------------------------------------------------------- card pricing (NY surcharge disclosure)
 # Every price on the site is the CASH price. At build time each one is shown with its CARD price
 # (cash x (1 + CARD_SURCHARGE), rounded to the cent). Change the rate or wording here only.
-CARD_SURCHARGE = 0.02
+CARD_SURCHARGE = 0.03   # Boulevard card fee (3%). Set to 2% on Dec 8 to match Meevo; that switch was cancelled.
 CARD_NOTICE = (f"A {CARD_SURCHARGE*100:g}% card processing fee applies to credit card payments. "
                "It is not charged on debit cards or cash. Prices shown as cash/debit · credit.")
 CASH_LABEL = "cash/debit"   # word shown after the base price (same price for debit)
@@ -798,7 +798,7 @@ PAGES.append(service_page("hair","Hair","Hair Salon",
    ("Magic Sleek Treatment","$300+","Salon-grade straightening system for lasting sleekness."),
    ("B Blowout","$250+","Professional smoothing blowout for long-wear frizz control.")]),
   ("Treatments",[
-   ("Scalp Treatment","$50+","Exfoliate and rebalance where healthy hair starts."),
+   ("Scalp Treatment","$35+","Exfoliate and rebalance where healthy hair starts."),
    ("Conditioning Treatment","$40+","Deep moisture for dry, thirsty hair."),
    ("Deep Conditioning Mask","$50+","An intensive mask for serious repair."),
    ("Olaplex Hair Treatment","$50+","Bond-rebuilding repair for color-treated hair."),
