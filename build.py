@@ -2720,6 +2720,23 @@ def add_member_buttons(doc):
     doc = BOOK_BTN_RE.sub(lambda m: f'<span class="cta-pair">{m.group(0)}<a class="btn btn-outline btn-member" {mem}>Start Membership</a></span>', doc)
     return doc.replace("__MEMBER_ATTR__", mem)
 
+# Packages page only: plain Book buttons open Boulevard on the Packages category.
+# Buy buttons already carry a specific package id and are left alone.
+PKG_MENU_PATH = "/cart/menu/Packages"
+PKG_MENU_URL = ("https://www.joinblvd.com/b/549d4738-8602-4141-b4b4-f1b11bb4f2a4/widget"
+                "?locationId=07df9e76-5ce7-4010-92d2-34fbc5ae7929"
+                "&path=%2Fcart%2Fmenu%2FPackages&visitType=PACKAGE")
+_PKG_BOOK_TAG = re.compile(r'<a\b[^>]*\bhref="#book"[^>]*>')
+def point_package_book_buttons(doc):
+    fallback = html.escape(PKG_MENU_URL, quote=True)
+    attrs = f' data-blvd-path="{PKG_MENU_PATH}" data-blvd-type="PACKAGE" data-fallback="{fallback}"'
+    def repl(m):
+        tag = m.group(0)
+        if "data-blvd-path" in tag or "data-pkg-buy" in tag:
+            return tag
+        return tag[:-1] + attrs + ">"
+    return _PKG_BOOK_TAG.sub(repl, doc)
+
 def render(p):
     canon=DOMAIN+"/"+(p["path"]+"/" if p["path"] else "")
     doc=HEAD.format(title=html.escape(dual_text(p["title"],p["path"],False)),desc=html.escape(dual_text(p["desc"],p["path"],False)),canon=canon,
@@ -2738,6 +2755,8 @@ def render(p):
                else f'href="#book" data-blvd-path="/cart/menu/Packages/{m.group(1)}" data-blvd-type="PACKAGE"', doc)
     doc=doc.replace("</body>", (GIFT_POP+AA_POP if ACTIVE_POP=="gift" else OFFER_POP.replace("{book}",BOOK_URL))+BLVD_JS.replace("__MEEVO__",MEEVO_BOOK_URL.replace("'","%27")).replace("__MEEVO_GIFT__",MEEVO_GIFT_URL.replace("'","%27")).replace("__MEEVO_MEMBER__",MEEVO_MEMBER_URL.replace("'","%27")).replace("__ONLINE__",ONLINE).replace("__BOOK__",BOOK_ONLINE)+"</body>")
     doc=add_member_buttons(doc)
+    if p["path"]=="packages":
+        doc=point_package_book_buttons(doc)
     d=os.path.join(OUT,p["path"]) if p["path"] else OUT
     os.makedirs(d,exist_ok=True)
     open(os.path.join(d,"index.html"),"w").write(inject_hero_slides(doc))
