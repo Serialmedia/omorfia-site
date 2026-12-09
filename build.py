@@ -7,7 +7,7 @@ DOMAIN   = "https://www.omorfiabeauty.nyc"   # must match the host Vercel serves
 BOOK_URL = "#book"      # every Book button; Boulevard pop-up, or MEEVO_BOOK_URL when ONLINE="meevo"
 MEEVO_BOOK_URL = "https://login.meevo.com/omorfia/ob?locationId=503634"     # from the Online Booking URL from Meevo > Business Settings > Online Booking Settings (top of the Main tab)
 BOOK_ONLINE = "blvd"   # plain Book buttons only: "blvd" = Boulevard pop-up (his ask Dec 9), "meevo" = MEEVO_BOOK_URL. Gift cards, memberships, packages follow ONLINE.
-ONLINE = "meevo"   # "meevo": Book, gift card, membership and package buttons use Meevo (from go-live, Dec 7).
+ONLINE = "blvd"   # "blvd": gift card, membership and package buttons use the Boulevard pop-up (his ask Dec 9, back from Meevo). "meevo": they use Meevo (Dec 7-9).
                   # "meevo": they go to the Meevo links below, with the Meevo how-to videos and steps. Flip this the day before go-live.
 GIFT_URL = "#gift"     # every gift card button (Boulevard pop-up, or MEEVO_GIFT_URL when ONLINE="meevo")
 MEEVO_GIFT_URL = "https://login.meevo.com/omorfia/egft?locationId=503634"   # Meevo eGift store (gift cards + packages). The older EgiftApp link shows "not accepting eGift purchases".
@@ -1471,7 +1471,7 @@ PAGES.append(dict(path="packages",nav="Packages",service="Spa Packages",
         <li>Wash &amp; Blowout</li>
       </ul>
       <p class="pkg-desc">The complete spa day &mdash; massage, facial, hands, feet, and a blowout to finish. Everything people mean when they say &ldquo;spa day.&rdquo;</p>
-      <a class="btn btn-primary" href="__MEEVO_PKG__" data-pkg-buy>Buy the Classic Spa Day</a>
+      <a class="btn btn-primary" __PKG_p_74231a9e-5a21-43b6-af37-7432227b2256__ data-pkg-buy>Buy the Classic Spa Day</a>
     </div>
     <div class="pkg pkg-featured">
       <p class="eyebrow">Full Spa Day</p>
@@ -1486,7 +1486,7 @@ PAGES.append(dict(path="packages",nav="Packages",service="Spa Packages",
         <li>Brow Wax</li>
       </ul>
       <p class="pkg-desc">The Classic Spa Day with a longer massage and brows done &mdash; the whole day, head to toe, at the biggest saving on a single-guest package.</p>
-      <a class="btn btn-primary" href="__MEEVO_PKG__" data-pkg-buy>Buy the Full Spa Day</a>
+      <a class="btn btn-primary" __PKG_p_4fe93157-a423-448f-b6c8-281520f17191__ data-pkg-buy>Buy the Full Spa Day</a>
     </div>
     <div class="pkg">
       <p class="eyebrow">For Two</p>
@@ -1498,7 +1498,7 @@ PAGES.append(dict(path="packages",nav="Packages",service="Spa Packages",
         <li>Two Spa Pedicures</li>
       </ul>
       <p class="pkg-desc">Couples, mother and daughter, best friends, the bride and her maid of honor &mdash; the same day, together, at $275 a person.</p>
-      <a class="btn btn-primary" href="__MEEVO_PKG__" data-pkg-buy>Buy For Two</a>
+      <a class="btn btn-primary" __PKG_p_58a5977c-5af7-444e-aa97-b0af550f93ca__ data-pkg-buy>Buy For Two</a>
     </div>
   </div>
   <p class="pkg-foot">Every package prices well below its &agrave; la carte total. Swap a service or add on &mdash; the front desk will price it. Gifting a spa day? Packages are the most-loved <a href="/gift-cards/">gift cards</a> we sell.</p>
@@ -2733,7 +2733,9 @@ def render(p):
     doc+=body
     doc+=FOOT.format(book=BOOK_URL,tel=PHONE_TEL,phone=PHONE,street=STREET,
                      city=CITY,state=STATE,zip=ZIP)
-    doc=doc.replace("__MEEVO_PKG__", MEEVO_GIFT_URL.replace("&","&amp;") if ONLINE=="meevo" else BOOK_URL)   # package Buy buttons: a plain link to Meevo eGift, so no script, cache or pop-up can stop it
+    # package Buy buttons: with ONLINE="meevo" a plain link to Meevo eGift (no script, cache or pop-up can stop it); with "blvd" the Boulevard package pop-up
+    doc=re.sub(r'__PKG_(p_[0-9a-f-]+)__', lambda m: ('href="'+MEEVO_GIFT_URL.replace("&","&amp;")+'"') if ONLINE=="meevo"
+               else f'href="#book" data-blvd-path="/cart/menu/Packages/{m.group(1)}" data-blvd-type="PACKAGE"', doc)
     doc=doc.replace("</body>", (GIFT_POP+AA_POP if ACTIVE_POP=="gift" else OFFER_POP.replace("{book}",BOOK_URL))+BLVD_JS.replace("__MEEVO__",MEEVO_BOOK_URL.replace("'","%27")).replace("__MEEVO_GIFT__",MEEVO_GIFT_URL.replace("'","%27")).replace("__MEEVO_MEMBER__",MEEVO_MEMBER_URL.replace("'","%27")).replace("__ONLINE__",ONLINE).replace("__BOOK__",BOOK_ONLINE)+"</body>")
     doc=add_member_buttons(doc)
     d=os.path.join(OUT,p["path"]) if p["path"] else OUT
