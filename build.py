@@ -11,6 +11,7 @@ ONLINE = "blvd"   # "blvd": gift card, membership and package buttons use the Bo
                   # "meevo": they go to the Meevo links below, with the Meevo how-to videos and steps. Flip this the day before go-live.
 GIFT_URL = "#gift"     # every gift card button (Boulevard pop-up, or MEEVO_GIFT_URL when ONLINE="meevo")
 MEEVO_GIFT_URL = "https://login.meevo.com/omorfia/egft?locationId=503634"   # Meevo eGift store (gift cards + packages). The older EgiftApp link shows "not accepting eGift purchases".
+MEET_STAVROS_URL = "https://calendly.com/stavros-sorvat/45min"   # his Calendly; "Meet with Stavros" buttons (his ask Dec 10)
 MEEVO_MEMBER_URL = "https://login.meevo.com/omorfia/oms?locationId=503634"   # Meevo > Online Membership Settings (top link)
 NAME     = "Omorfia Salon & Day Spa"
 ALT_NAME = "Omorfia Salon & Spa"              # name as it appears on the Google Business Profile
@@ -1270,6 +1271,12 @@ TEAM_GROUPS = [
  ]),
 ]
 
+def provider_cta(first):
+    """Primary button on team cards and bio pages. Stavros gets a Calendly meeting link, everyone else books."""
+    if first=="Stavros":
+        return f'<a class="btn btn-primary" href="{MEET_STAVROS_URL}" target="_blank" rel="noopener">Meet with Stavros</a>'
+    return f'<a class="btn btn-primary" href="{{book}}">Book with {first}</a>'
+
 def team_section():
     cards=[]; modals=[]
     idx=0
@@ -1292,7 +1299,7 @@ def team_section():
               f'<div class="tm-media">{mmedia}</div>'
               f'<div class="tm-info"><p class="eyebrow">{role}</p><h3>{name}</h3>'
               f'<p class="tm-bio">{bio}</p>'
-              f'<a class="btn btn-primary" href="{{book}}">Book with {first}</a> '
+              f'{provider_cta(first)} '
               f'<a class="btn-link tm-more" href="/team/{slugify(name)}/">Full profile &rarr;</a></div>'
               f'</div></div>')
             idx+=1
@@ -1388,7 +1395,9 @@ def bio_page(group, name, role, img, bio):
     menu_label = {"hair":"Full hair menu &amp; prices","massage":"Massage menu &amp; prices","facials":"Facials &amp; waxing menu","nails":"Nail menu &amp; prices"}.get(imgkey,"Services &amp; prices")
     media = f'<img class="bio-photo" src="/images/team/{img}" alt="{name}, {html.escape(role_plain)} at Omorfia Salon &amp; Day Spa in Poughkeepsie, NY" width="900" height="900">' if img else ""
     svc = " &middot; ".join(f'<a href="{u}">{t}</a>' for u,t in links)
-    faq = [(f"How do I book with {first}?", f"Book online and choose {first} as your provider, or call (845) 694-4952 and ask for {first}. We're open seven days, 9 AM to 8 PM."),
+    meet = first=="Stavros"
+    faq = [((f"How do I meet with {first}?", f"Pick a time on {first}'s Calendly page using the Meet with {first} button, or call (845) 694-4952 and ask for {first}. We're open seven days, 9 AM to 8 PM.") if meet else
+            (f"How do I book with {first}?", f"Book online and choose {first} as your provider, or call (845) 694-4952 and ask for {first}. We're open seven days, 9 AM to 8 PM.")),
            (f"Where does {first} work?", f"At Omorfia Salon & Day Spa, 751 Dutchess Turnpike (Route 44), Poughkeepsie, NY 12603 — the grey and white building sharing a lot with Adams Fairacre Farms, minutes from Arlington, Vassar College and Marist. Free parking."),
            (f"What does {first} specialize in?", f"{html.unescape(re.sub('<[^>]+>','',bio))}")]
     body=f"""
@@ -1397,7 +1406,7 @@ def bio_page(group, name, role, img, bio):
     <h1 class="eyebrow">{kw}</h1>
     <p class="ph-title">{first}, {role}</p>
     <p class="lead">{bio}</p>
-    <a class="btn btn-primary" href="{{book}}">Book with {first}</a>
+    {provider_cta(first)}
   </div>
 </section>
 <section class="wrap split bio-wrap">
@@ -1406,9 +1415,9 @@ def bio_page(group, name, role, img, bio):
     <p class="eyebrow">{kind} &middot; Omorfia Salon &amp; Day Spa</p>
     <h2>{first} at Omorfia</h2>
     <p>{bio}</p>
-    <p><strong>Book {first} for:</strong> {svc}</p>
+    <p><strong>{'Services at Omorfia' if first=='Stavros' else f'Book {first} for'}:</strong> {svc}</p>
     <p class="serving">Serving guests from Poughkeepsie, Hyde Park, Wappingers Falls, LaGrange, Fishkill, Rhinebeck, Beacon and across the Hudson Valley.</p>
-    <p class="bio-cta"><a class="btn btn-primary" href="{{book}}">Book with {first}</a> <a class="btn-link" href="tel:{PHONE_TEL}">or call {PHONE}</a></p>
+    <p class="bio-cta">{provider_cta(first)} <a class="btn-link" href="tel:{PHONE_TEL}">or call {PHONE}</a></p>
   </div>
 </section>
 {rv}
@@ -1418,7 +1427,7 @@ def bio_page(group, name, role, img, bio):
     if img: OG_IMG[f"team/{slug}"] = f"/images/team/{img}"
     return dict(path=f"team/{slug}", nav=name, parent="team",
         title=f"{name} – {role_plain} in Poughkeepsie, NY | Omorfia Salon & Day Spa",
-        desc=f"{name} is {'an' if role_plain[:1].lower() in 'aeiou' else 'a'} {role_plain.lower()} at Omorfia Salon & Day Spa, 751 Dutchess Turnpike, Poughkeepsie, NY. Read reviews and book with {first} online or call (845) 694-4952.",
+        desc=f"{name} is {'an' if role_plain[:1].lower() in 'aeiou' else 'a'} {role_plain.lower()} at Omorfia Salon & Day Spa, 751 Dutchess Turnpike, Poughkeepsie, NY. Read reviews and {'meet' if first=='Stavros' else 'book'} with {first} online or call (845) 694-4952.",
         body=body, faq=faq, faq_done=True,
         person=dict(name=name, role=role_plain, desc=html.unescape(re.sub('<[^>]+>','',bio)), img=img, knows=knows, credential=cred))
 
@@ -2713,7 +2722,7 @@ def kw_h1(body, kw):
     if not m: return body
     return body[:m.start()] + f'<h1 class="eyebrow">{kw}</h1>{m.group(2)}<p class="ph-title">{m.group(3)}</p>' + body[m.end():]
 
-BOOK_BTN_RE = re.compile(r'<a class="btn btn-primary" href="#book">[^<]*</a>')
+BOOK_BTN_RE = re.compile(r'<a class="btn btn-primary" href="(?:#book"|https://calendly\.com/[^"]*" target="_blank" rel="noopener")>[^<]*</a>')   # Book buttons + the Meet with Stavros (Calendly) button
 def add_member_buttons(doc):
     """Put a Start Membership button next to every plain Book button (and fill the header/float links)."""
     mem = MEMBER_ATTR
