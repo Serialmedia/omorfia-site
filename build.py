@@ -133,8 +133,8 @@ def biz_node():
         "foundingDate":FOUNDED,
         "currenciesAccepted":"USD","paymentAccepted":"Cash, Credit Card, Gift Card",
         "sameAs":SAMEAS,
-        "founder":{"@type":"Person","name":"Georgia Kyriacou"},
-        "employee":[{"@type":"Person","name":"Stavros Kyriacou","jobTitle":"Owner"}],
+        "founder":[{"@type":"Person","name":"Georgia Kyriacou","jobTitle":"Co-Founder of Omorfia Spas and Lead Stylist"},{"@type":"Person","name":"Stavros Kyriacou","jobTitle":"Co-Founder of Omorfia Spas and General Manager"}],
+        "employee":[{"@type":"Person","name":"Stavros Kyriacou","jobTitle":"Co-Founder of Omorfia Spas and General Manager"}],
         "slogan":"Where Beauty Meets Relaxation",
         "knowsAbout":["Hair salon","Hair color","Balayage","Hair extensions","Massage therapy",
                       "Facials","Waxing","Manicures and pedicures","Lash extensions",
@@ -835,7 +835,7 @@ PAGES.append(service_page("hair","Hair","Hair Salon",
  kw="Hair Salon in Poughkeepsie, NY &mdash; Cuts, Color, Balayage &amp; Extensions",
  reviews=HAIR_REVIEWS,
  team=("Our stylists","Book a stylist by name",
-       [("Georgia Kyriacou","Lead Stylist"),("Hugo Lutin","Master Stylist &amp; Colorist"),("Christie Russell","Senior Stylist &amp; Colorist"),
+       [("Georgia Kyriacou","Co-Founder of Omorfia Spas and Lead Stylist"),("Hugo Lutin","Master Stylist &amp; Colorist"),("Christie Russell","Senior Stylist &amp; Colorist"),
         ("Patsy Estrada","Stylist, Lash Tech &amp; Makeup"),("Hailey Reed","Senior Stylist &amp; Colorist"),("Katie Obrein","Senior Stylist &amp; Colorist"),
         ("Juliana Angeles","Stylist"),("Lindy Wilkinson","Master Stylist &amp; Colorist")])))
 
@@ -1232,9 +1232,9 @@ _idea("A full spa day","⁠$370&ndash;⁠$550 &middot; custom gift card","Massag
 # ---------------------------------------------------------------- team
 TEAM_GROUPS = [
  ("mgmt","Management",[
-   ("Georgia Kyriacou","Founder of Omorfia Spas and Lead Stylist","georgia.jpg",
+   ("Georgia Kyriacou","Co-Founder of Omorfia Spas and Lead Stylist","georgia.jpg",
     "Georgia founded Omorfia to build the salon she always wanted to work in &mdash; and she still spends her days behind the chair as lead stylist, setting the standard for the whole room."),
-   ("Stavros Kyriacou","Owner of Omorfia Spas","stavros.jpg",
+   ("Stavros Kyriacou","Co-Founder of Omorfia Spas and General Manager","stavros.jpg",
     "Stavros owns Omorfia Spas. He minds the guest experience &mdash; the details you feel but never see."),
  ]),
  ("sty","Stylists",[
