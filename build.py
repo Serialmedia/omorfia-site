@@ -1357,7 +1357,7 @@ PAGES.append(dict(path="team",nav="Meet the Team",
 <section class="wrap team-index">
   <p class="eyebrow">Profiles</p>
   <h2>Book by name</h2>
-  """+"".join(f'<p class="team-index-group"><strong>{label}:</strong> '+" &middot; ".join(f'<a href="/team/{slugify(n)}/">{n}</a>' for n,_r,_i,_b in members)+'</p>' for _k,label,members in TEAM_GROUPS)+"""
+  """+"".join(f'<p class="team-index-group"><strong>{label}:</strong> '+" &middot; ".join(n for n,_r,_i,_b in members)+'</p>' for _k,label,members in TEAM_GROUPS)+"""
 </section>
 """,
  faq=None))
