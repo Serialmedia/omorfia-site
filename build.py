@@ -837,7 +837,7 @@ PAGES.append(service_page("hair","Hair","Hair Salon",
  reviews=HAIR_REVIEWS,
  team=("Our stylists","Book a stylist by name",
        [("Georgia Kyriacou","Co-Founder of Omorfia Spas and Lead Stylist"),("Hugo Lutin","Master Stylist &amp; Colorist"),("Christie Russell","Senior Stylist &amp; Colorist"),
-        ("Patsy Estrada","Stylist, Lash Tech &amp; Makeup"),("Hailey Reed","Senior Stylist &amp; Colorist"),("Katie Obrein","Senior Stylist &amp; Colorist"),
+        ("Patsy Estrada","Stylist, Lash Tech &amp; Makeup"),("Katie Obrein","Senior Stylist &amp; Colorist"),
         ("Juliana Angeles","Stylist"),("Lindy Wilkinson","Master Stylist &amp; Colorist")])))
 
 PAGES.append(service_page("nails","Nails","Nail Salon",
@@ -1247,8 +1247,6 @@ TEAM_GROUPS = [
     "Christie listens first, then delivers exactly the hair you described &mdash; guests say so by name in our Google reviews."),
    ("Patsy Estrada","Senior Stylist, Colorist, Lash Tech &amp; Makeup Artist","patsy.jpg",
     "Stylist, colorist, lash tech and makeup artist &mdash; Patsy is the one to book when the whole look has to come together."),
-   ("Hailey Reed","Senior Stylist &amp; Colorist",None,
-    "Senior stylist and colorist with an eye for wearable, modern color."),
    ("Katie Obrein","Senior Stylist &amp; Colorist","katie.jpg",
     "Senior stylist and colorist focused on cuts that grow out as well as they photograph."),
    ("Juliana Angeles","Stylist",None,
@@ -1294,7 +1292,7 @@ def team_section():
             cards.append(
               f'<div class="tp-card">'
               f'{media}<p class="tm-name">{name}</p><p class="tm-role">{role}</p>'
-              + (f'<p class="tm-cta" style="margin-top:10px"><a class="btn btn-primary tm-meet" style="padding:10px 14px;font-size:11px" href="{MEET_STAVROS_URL}" target="_blank" rel="noopener">Meet with Stavros</a></p>' if first=="Stavros" else '') + '</div>')
+              + '</div>')
             if TEAM_CARD_POPUPS: modals.append(
               f'<div class="tmodal" id="tm-{idx}" role="dialog" aria-modal="true" aria-label="{name}" hidden>'
               f'<div class="tm-back" data-tclose></div>'
@@ -2790,6 +2788,7 @@ json.dump({"cleanUrls":True,"trailingSlash":True,
     {"source":"/review","destination":f"https://search.google.com/local/writereview?placeid={PLACE_ID}","permanent":False},
     {"source":"/reviews/google","destination":f"https://search.google.com/local/reviews?placeid={PLACE_ID}","permanent":False},
     {"source":"/build.py","destination":"/","permanent":True},
-    {"source":"/README.md","destination":"/","permanent":True}]},
+    {"source":"/README.md","destination":"/","permanent":True},
+    {"source":"/team/hailey-reed","destination":"/team/","permanent":True}]},   # Dec 11: Hailey removed from the site (his ask)
   open(os.path.join(OUT,"vercel.json"),"w"),indent=2)
 print("built",len(urls),"pages:",urls)

@@ -21,6 +21,11 @@
       "source": "/README.md",
       "destination": "/",
       "permanent": true
+    },
+    {
+      "source": "/team/hailey-reed",
+      "destination": "/team/",
+      "permanent": true
     }
   ]
 }
