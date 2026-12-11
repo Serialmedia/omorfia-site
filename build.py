@@ -11,6 +11,7 @@ ONLINE = "blvd"   # "blvd": gift card, membership and package buttons use the Bo
                   # "meevo": they go to the Meevo links below, with the Meevo how-to videos and steps. Flip this the day before go-live.
 GIFT_URL = "#gift"     # every gift card button (Boulevard pop-up, or MEEVO_GIFT_URL when ONLINE="meevo")
 MEEVO_GIFT_URL = "https://login.meevo.com/omorfia/egft?locationId=503634"   # Meevo eGift store (gift cards + packages). The older EgiftApp link shows "not accepting eGift purchases".
+TEAM_CARD_POPUPS = False   # Dec 11: team page cards no longer open a pop-up (his ask). True brings the pop-ups back.
 MEET_STAVROS_URL = "https://calendly.com/stavros-sorvat/45min"   # his Calendly; "Meet with Stavros" buttons (his ask Dec 10)
 MEEVO_MEMBER_URL = "https://login.meevo.com/omorfia/oms?locationId=503634"   # Meevo > Online Membership Settings (top link)
 NAME     = "Omorfia Salon & Day Spa"
@@ -1289,10 +1290,12 @@ def team_section():
             else:
                 media=f'<span class="tp-ph" aria-hidden="true">{name.strip()[0]}</span>'
                 mmedia=f'<span class="tp-ph tm-ph" aria-hidden="true">{name.strip()[0]}</span>'
+            # Dec 11 (his ask): cards don't open when clicked. Stavros keeps his Calendly button on the card.
             cards.append(
-              f'<div class="tp-card" role="button" tabindex="0" data-open="tm-{idx}" aria-haspopup="dialog">'
-              f'{media}<p class="tm-name">{name}</p><p class="tm-role">{role}</p></div>')
-            modals.append(
+              f'<div class="tp-card">'
+              f'{media}<p class="tm-name">{name}</p><p class="tm-role">{role}</p>'
+              + (f'<p class="tm-cta" style="margin-top:10px"><a class="btn btn-primary tm-meet" style="padding:10px 14px;font-size:11px" href="{MEET_STAVROS_URL}" target="_blank" rel="noopener">Meet with Stavros</a></p>' if first=="Stavros" else '') + '</div>')
+            if TEAM_CARD_POPUPS: modals.append(
               f'<div class="tmodal" id="tm-{idx}" role="dialog" aria-modal="true" aria-label="{name}" hidden>'
               f'<div class="tm-back" data-tclose></div>'
               f'<div class="tm-card"><button class="tm-x" data-tclose aria-label="Close">&times;</button>'
