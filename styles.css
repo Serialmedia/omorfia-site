@@ -323,11 +323,11 @@ a:focus-visible,summary:focus-visible,.btn:focus-visible{outline:2px solid var(-
 .site-head .burger{position:static;transform:none;margin:0 0 0 auto;order:5}
 .site-head .burger span{background:#fff}
 
-@media(max-width:1500px){
+@media(max-width:1240px){
   .sh-nav{gap:clamp(12px,1.6vw,22px)}
   .sh-nav>a,.sh-nav .dd>a{font-size:12px;letter-spacing:.12em}
 }
-@media(max-width:1180px){
+@media(max-width:1080px){
   .sh-nav,.sh-gift{display:none}
   .site-head .burger{display:flex}
   .sh-actions{margin-left:0;order:4}

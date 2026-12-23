@@ -134,8 +134,8 @@ def biz_node():
         "foundingDate":FOUNDED,
         "currenciesAccepted":"USD","paymentAccepted":"Cash, Credit Card, Gift Card",
         "sameAs":SAMEAS,
-        "founder":[{"@type":"Person","name":"Georgia Kyriacou","jobTitle":"Co-Founder of Omorfia Spas and Lead Stylist"},{"@type":"Person","name":"Stavros Kyriacou","jobTitle":"Founder of Kyriacou Wellness"}],
-        "employee":[{"@type":"Person","name":"Stavros Kyriacou","jobTitle":"Founder of Kyriacou Wellness"}],
+        "founder":[{"@type":"Person","name":"Georgia Kyriacou","jobTitle":"Co-Founder of Omorfia Spas and Lead Stylist"},{"@type":"Person","name":"Stavros Kyriacou","jobTitle":"Founder of Kyriacou"}],
+        "employee":[{"@type":"Person","name":"Stavros Kyriacou","jobTitle":"Founder of Kyriacou"}],
         "slogan":"Where Beauty Meets Relaxation",
         "knowsAbout":["Hair salon","Hair color","Balayage","Hair extensions","Massage therapy",
                       "Facials","Waxing","Manicures and pedicures","Lash extensions",
@@ -351,7 +351,7 @@ HEAD = """<!DOCTYPE html>
       </div>
     </div>
     <div class="dd">
-      <a href="/shop/#kyriacou">Kyriacou Wellness <svg class="chev" width="11" height="7" viewBox="0 0 11 7" fill="none" aria-hidden="true"><path d="M1 1l4.5 4.5L10 1" stroke="currentColor" stroke-width="1.4" fill="none"/></svg></a>
+      <a href="/shop/#kyriacou">Kyriacou <svg class="chev" width="11" height="7" viewBox="0 0 11 7" fill="none" aria-hidden="true"><path d="M1 1l4.5 4.5L10 1" stroke="currentColor" stroke-width="1.4" fill="none"/></svg></a>
       <div class="dd-menu">
         <a href="/shop/#kyriacou">Kyriacou Cosmetics</a>
         <a href="https://omomedspa.com" target="_blank" rel="noopener">OMO Med Spa</a>
@@ -1624,7 +1624,7 @@ TEAM_GROUPS = [
  ("mgmt","Management",[
    ("Georgia Kyriacou","Co-Founder of Omorfia Spas and Lead Stylist","georgia.jpg",
     "Georgia founded Omorfia to build the salon she always wanted to work in &mdash; and she still spends her days behind the chair as lead stylist, setting the standard for the whole room."),
-   ("Stavros Kyriacou","Founder of Kyriacou Wellness","stavros.jpg",
+   ("Stavros Kyriacou","Founder of Kyriacou","stavros.jpg",
     "Stavros owns Omorfia Spas. He minds the guest experience &mdash; the details you feel but never see."),
  ]),
  ("sty","Stylists",[
