@@ -134,8 +134,8 @@ def biz_node():
         "foundingDate":FOUNDED,
         "currenciesAccepted":"USD","paymentAccepted":"Cash, Credit Card, Gift Card",
         "sameAs":SAMEAS,
-        "founder":[{"@type":"Person","name":"Georgia Kyriacou","jobTitle":"Co-Founder of Omorfia Spas and Lead Stylist"},{"@type":"Person","name":"Stavros Kyriacou","jobTitle":"Co-Founder of Omorfia Spas and General Manager"}],
-        "employee":[{"@type":"Person","name":"Stavros Kyriacou","jobTitle":"Co-Founder of Omorfia Spas and General Manager"}],
+        "founder":[{"@type":"Person","name":"Georgia Kyriacou","jobTitle":"Co-Founder of Omorfia Spas and Lead Stylist"},{"@type":"Person","name":"Stavros Kyriacou","jobTitle":"Founder of Kyriacou Wellness"}],
+        "employee":[{"@type":"Person","name":"Stavros Kyriacou","jobTitle":"Founder of Kyriacou Wellness"}],
         "slogan":"Where Beauty Meets Relaxation",
         "knowsAbout":["Hair salon","Hair color","Balayage","Hair extensions","Massage therapy",
                       "Facials","Waxing","Manicures and pedicures","Lash extensions",
@@ -351,7 +351,7 @@ HEAD = """<!DOCTYPE html>
       </div>
     </div>
     <div class="dd">
-      <a href="/shop/#kyriacou">Kyriacou <svg class="chev" width="11" height="7" viewBox="0 0 11 7" fill="none" aria-hidden="true"><path d="M1 1l4.5 4.5L10 1" stroke="currentColor" stroke-width="1.4" fill="none"/></svg></a>
+      <a href="/shop/#kyriacou">Kyriacou Wellness <svg class="chev" width="11" height="7" viewBox="0 0 11 7" fill="none" aria-hidden="true"><path d="M1 1l4.5 4.5L10 1" stroke="currentColor" stroke-width="1.4" fill="none"/></svg></a>
       <div class="dd-menu">
         <a href="/shop/#kyriacou">Kyriacou Cosmetics</a>
         <a href="https://omomedspa.com" target="_blank" rel="noopener">OMO Med Spa</a>
@@ -1624,7 +1624,7 @@ TEAM_GROUPS = [
  ("mgmt","Management",[
    ("Georgia Kyriacou","Co-Founder of Omorfia Spas and Lead Stylist","georgia.jpg",
     "Georgia founded Omorfia to build the salon she always wanted to work in &mdash; and she still spends her days behind the chair as lead stylist, setting the standard for the whole room."),
-   ("Stavros Kyriacou","Co-Founder of Omorfia Spas and General Manager","stavros.jpg",
+   ("Stavros Kyriacou","Founder of Kyriacou Wellness","stavros.jpg",
     "Stavros owns Omorfia Spas. He minds the guest experience &mdash; the details you feel but never see."),
  ]),
  ("sty","Stylists",[
@@ -1817,7 +1817,7 @@ def bio_page(group, name, role, img, bio):
     if img: OG_IMG[f"team/{slug}"] = f"/images/team/{img}"
     return dict(path=f"team/{slug}", nav=name, parent="team",
         title=f"{name} – {role_plain} in Poughkeepsie, NY | Omorfia Salon & Day Spa",
-        desc=f"{name} is {'an' if role_plain[:1].lower() in 'aeiou' else 'a'} {role_plain.lower()} at Omorfia Salon & Day Spa, 751 Dutchess Turnpike, Poughkeepsie, NY. Read reviews and {'meet' if first=='Stavros' else 'book'} with {first} online or call (845) 694-4952.",
+        desc=f"{name} is {'an' if role_plain[:1].lower() in 'aeiou' else 'a'} {(role_plain[:1].lower()+role_plain[1:]) if 'Kyriacou' in role_plain else role_plain.lower()} at Omorfia Salon & Day Spa, 751 Dutchess Turnpike, Poughkeepsie, NY. Read reviews and {'meet' if first=='Stavros' else 'book'} with {first} online or call (845) 694-4952.",
         body=body, faq=faq, faq_done=True,
         person=dict(name=name, role=role_plain, desc=html.unescape(re.sub('<[^>]+>','',bio)), img=img, knows=knows, credential=cred))
 
