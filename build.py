@@ -1248,7 +1248,7 @@ _idea("A full spa day","⁠$370&ndash;⁠$550 &middot; custom gift card","Massag
 
 
 # ---------------------------------------------------------------- shop (retail products, sold through the Boulevard pop-up)
-# Buy opens Boulevard on that product: /cart/menu/<category>/p_<productLocation id>. The client pays there and picks up at the front desk.
+# Buy opens Boulevard on that product: /cart/menu/<category>/p_<productLocation id>. The client pays there and the spa ships the order (his ask Dec 23 2026: everything bought online is shipped, no pickup).
 # A product only sells while Boulevard > Manage > Products > [product] > Online sales is ON.
 # Boulevard does NOT stop a sale when its count is zero (tested Dec 23 2026). When something sells out, turn Online sales off
 # there and add hold=True here: the card stays up with "Call to order" instead of Buy.
@@ -1374,7 +1374,7 @@ SHOP = [
       "A light gel conditioner with menthol for a cool, fresh feel.",
       "","e0ae9f74-2077-4c15-b29b-06d21199c587","Leave on for 1 to 2 minutes, then rinse."),
  ]),
- ("kyriacou", "Kyriacou Cosmetics", "Three-step skin care sets in a gift box.", [
+ ("kyriacou", "Kyriacou", "Three-step skin care sets in a gift box.", [
   _pd("kyriacou-anti-aging-ritual","The Anti-Aging Ritual","3-piece set","164.00","Fine lines and firmness",
       "Peptide Anti-Aging Serum, Smoothing Eye Cream and Anti-Age Day Cream, boxed together.","",None,kc="the-anti-aging-ritual"),
   _pd("kyriacou-deep-moisture-ritual","The Deep Moisture Ritual","3-piece set","148.00","Dry, thirsty skin",
@@ -1430,7 +1430,7 @@ def shop_groups():
     out = []
     arrow = '<svg width="18" height="12" viewBox="0 0 18 12" fill="none" aria-hidden="true"><path d="M1 6h15M11.5 1.5L16 6l-4.5 4.5" stroke="currentColor" stroke-width="1.3"/></svg>'
     for key, brand, line, items in SHOP:
-        out.append(f'<div class="shop-group" id="{key}" data-brand="{key}"><div class="sg-head"><h2>{brand}</h2><p class="sg-line">{line} <span>{"Ships free." if items[0]["kc"] else "Pick up at the front desk."}</span></p>'
+        out.append(f'<div class="shop-group" id="{key}" data-brand="{key}"><div class="sg-head"><h2>{brand}</h2><p class="sg-line">{line} <span>{"Ships free." if items[0]["kc"] else "Ships to you."}</span></p>'
                    f'<div class="sg-nav"><button type="button" class="sg-all" data-f="{key}">See all {len(items)}</button>'
                    f'<button type="button" class="sg-arr sg-prev" aria-label="Previous {brand} products" disabled>{arrow}</button>'
                    f'<button type="button" class="sg-arr sg-next" aria-label="More {brand} products">{arrow}</button></div></div>\n'
@@ -1438,7 +1438,7 @@ def shop_groups():
     return "\n".join(out)
 
 def shop_filters():
-    brands = "".join(f'<button type="button" class="sf" data-f="{k}" aria-pressed="false">{b.replace(" Cosmetics","")}</button>' for k, b, _, _ in SHOP)
+    brands = "".join(f'<button type="button" class="sf" data-f="{k}" aria-pressed="false">{b}</button>' for k, b, _, _ in SHOP)
     needs = "".join(f'<option value="{k}">{n}</option>' for k, n in SHOP_NEEDS)
     return (f'<div class="shop-filters"><div class="sf-tabs" role="group" aria-label="Shop by brand">'
             f'<button type="button" class="sf" data-f="all" aria-pressed="true">All</button>{brands}</div>'
@@ -1478,7 +1478,7 @@ SHOP_JS = """<script>
   function open(c){
     if(!dlg||!dlg.showModal)return;
     var g=c.closest('.shop-group').querySelector('h2').textContent,box=dlg.querySelector('.pdx-in');
-    box.innerHTML='<div class="pdx-img"></div><div class="pdx-txt"><p class="pdx-brand"></p><h2 id="pdx-name"></h2><p class="pdx-meta"></p><div class="pdx-desc"></div><p class="pdx-price"></p><div class="pdx-buy"></div><p class="pdx-pick">'+(c.querySelector('[data-kc]')?'Sold by Kyriacou Cosmetics on kyriacoubeauty.com. Ships free in the lower 48 states, usually within 2 business days.':'Pick up at the front desk, 751 Dutchess Turnpike, Poughkeepsie. We don&rsquo;t ship this one.')+' <a class="pdx-ret" href="#returns">Returns</a> within 30 days.</p></div>';
+    box.innerHTML='<div class="pdx-img"></div><div class="pdx-txt"><p class="pdx-brand"></p><h2 id="pdx-name"></h2><p class="pdx-meta"></p><div class="pdx-desc"></div><p class="pdx-price"></p><div class="pdx-buy"></div><p class="pdx-pick">'+(c.querySelector('[data-kc]')?'Sold by Kyriacou on kyriacoubeauty.com. Ships free in the lower 48 states, usually within 2 business days.':'Ships to you from Omorfia in Poughkeepsie, NY.')+' <a class="pdx-ret" href="#returns">Returns</a> within 30 days.</p></div>';
     var im=c.querySelector('img').cloneNode();im.removeAttribute('loading');box.querySelector('.pdx-img').appendChild(im);
     box.querySelector('.pdx-brand').textContent=g;
     box.querySelector('h2').textContent=c.querySelector('.pd-name').textContent;
@@ -1523,14 +1523,14 @@ SHOP_JS = """<script>
 SHOP_COUNT = sum(len(items) for _, _, _, items in SHOP)
 PAGES.append(dict(path="shop",nav="Shop",
  title="Shop Kerasilk, Goldwell & amika | Omorfia, Poughkeepsie NY",
- desc="Shop hair and skin care at Omorfia in Poughkeepsie, NY: Kerasilk, Goldwell and amika to pick up, and Kyriacou Cosmetics sets shipped free.",
+ desc="Shop hair and skin care at Omorfia in Poughkeepsie, NY: Kerasilk, Goldwell, amika and Kyriacou, shipped to you.",
  hero_preload="/images/about/a14-product-wall.webp", products=True, no_popups=True,
  body="""
 <section class="page-hero shop-hero ph-noslides">
   <div class="shop-hero-txt">
   <p class="eyebrow">Shop</p>
   <h1>From our shelves to yours.</h1>
-  <p class="lead">Buy online and pick up at our front desk in Poughkeepsie, open seven days, 9 AM to 8 PM. Kyriacou Cosmetics sets ship to you.</p>
+  <p class="lead">Every online order ships to you.</p>
   </div>
   <div class="shop-hero-img"><img src="/images/about/a14-product-wall.webp" alt="The product wall at Omorfia, with Kerasilk, amika and Goldwell on glass shelves" width="1200" height="1500" fetchpriority="high"></div>
 </section>
@@ -1540,19 +1540,19 @@ PAGES.append(dict(path="shop",nav="Shop",
 """+shop_groups()+"""
   <div class="shop-ret" id="returns">
     <h2>Returns</h2>
-    <p><strong>Kerasilk, Goldwell and amika:</strong> bring back any unused, undamaged product within 30 days, with your receipt or other proof of purchase. You can choose your money back or store credit. This covers sale items too, and there&rsquo;s no restocking fee. Ask the front desk for a written copy of this policy.</p>
-    <p><strong>Kyriacou Cosmetics:</strong> return a whole, unopened set within 30 days of delivery for a refund of its price. Email <a href="mailto:info@kyriacoubeauty.com">info@kyriacoubeauty.com</a> first for the return address. You pay return shipping. If a set arrives damaged, faulty or wrong, email within 14 days with a photo for a replacement or full refund.</p>
+    <p><strong>Kerasilk, Goldwell and amika:</strong> bring or mail back any unused, undamaged product within 30 days, with your receipt or other proof of purchase. You can choose your money back or store credit. This covers sale items too, and there&rsquo;s no restocking fee. Call <a href="tel:8456944952">(845) 694-4952</a> for the return address or a written copy of this policy.</p>
+    <p><strong>Kyriacou:</strong> return a whole, unopened set within 30 days of delivery for a refund of its price. Email <a href="mailto:info@kyriacoubeauty.com">info@kyriacoubeauty.com</a> first for the return address. You pay return shipping. If a set arrives damaged, faulty or wrong, email within 14 days with a photo for a replacement or full refund.</p>
   </div>
   <p class="shop-legal">All product names and trademarks belong to their owners.</p>
 </section>
 <dialog class="pdx" id="pdx" aria-labelledby="pdx-name"><button type="button" class="pdx-x" aria-label="Close">&times;</button><div class="pdx-in"></div></dialog>
 """+SHOP_JS,
  kw="Shop Hair &amp; Skin Care in Poughkeepsie, NY",
- faq=[("Do you ship?","Kyriacou Cosmetics sets ship free within the lower 48 states. Everything else is picked up at our front desk, 751 Dutchess Turnpike in Poughkeepsie, open seven days, 9 AM to 8 PM."),
-      ("Can I buy more than one product at once?","Yes. Tap Buy, then Add. Close the checkout, tap Buy on the next product and add that too. Everything stays in one cart until you pay. Kyriacou Cosmetics sets have their own checkout at kyriacoubeauty.com."),
+ faq=[("Do you ship?","Yes, every online order is shipped. Kyriacou sets ship free within the lower 48 states."),
+      ("Can I buy more than one product at once?","Yes. Tap Buy, then Add. Close the checkout, tap Buy on the next product and add that too. Everything stays in one cart until you pay. Kyriacou sets have their own checkout at kyriacoubeauty.com."),
       ("How do I know it's in stock?","The shelf moves faster than this page. If you want to be sure, call (845) 694-4952 before you buy and we'll check for you."),
       ("Do members get a better price on products?","Yes, memberships include special member pricing on the products we carry at the spa. Ask the front desk for your price before you buy online."),
-      ("Can I use an Omorfia gift card?","Yes, on anything you pick up here. Bring yours to the front desk. Kyriacou Cosmetics sets are sold on their own site, so Omorfia gift cards don't work there."),
+      ("Can I use an Omorfia gift card?","Yes, in person. Bring yours to the front desk and use it on any product we carry at the spa. Kyriacou sets are sold on their own site, so Omorfia gift cards don't work there."),
       ("Where can I see the ingredients?","The full list is printed on each package. If you have an allergy or sensitive skin, ask us to check it for you before you buy.")]))
 
 
