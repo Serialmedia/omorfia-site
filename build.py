@@ -1363,24 +1363,6 @@ SHOP = [
       "A light gel conditioner with menthol for a cool, fresh feel.",
       "","e0ae9f74-2077-4c15-b29b-06d21199c587","Leave on for 1 to 2 minutes, then rinse."),
  ]),
- ("repechage", "Rep&ecirc;chage", "Seaweed-based skin care. Each starter kit is a five-step routine.", [
-  # held (call to order): Boulevard shows none of these in stock, and Hydra Blue is listed there at both $110 and $120
-  _pd("repechage-hydra-blue-starter","Hydra Blue Starter Kit","5 pieces",None,"All skin types",
-      "Foaming cleanser, mist, C-Serum, hydrating cream and eye cream.",
-      "","22c4fd0e-79f5-41b1-8577-123a7e1c7261",hold=True,cat="Other Products"),
-  _pd("repechage-hydra-4-starter","Hydra 4 Starter Kit","5 pieces","110","Sensitive skin",
-      "Cleanser, soothing toner, Red-Out serum, day cream and clay mask.",
-      "","ea96d323-ba97-4655-8a0c-ffd27f47dfc0",hold=True,cat="Other Products"),
-  _pd("repechage-t-zone-starter","T-Zone Balance Starter Kit","5 pieces","100","Combination skin",
-      "Cleanser, toner, hydrating serum, moisturizer and a honey and almond scrub. Contains almond and honey.",
-      "","43cc27df-3fa4-4381-8248-90feadb1e177",hold=True,cat="Other Products"),
-  _pd("repechage-vita-cura-starter","Vita Cura Starter Kit","5 pieces","120","Mature skin",
-      "Cleansing cream, renewal toner, renewal serum, Opti-Lift serum and Triple Firming Cream.",
-      "","508cb20c-44f1-464e-9934-ba8b7aac6054",hold=True,cat="Other Products"),
-  _pd("repechage-biolight-starter","Biolight Starter Kit","5 pieces","110","Dull or uneven skin",
-      "Cleanser, toner, serum, day cream and overnight cream.",
-      "","57cc3669-ef8a-4a3c-8565-ccd1cf4a99ca",hold=True,cat="Other Products"),
- ]),
 ]
 # Returns: NY Gen. Bus. Law 218-a makes online stores show (or link) their refund policy before checkout. The text on the page is
 # what that law already gives a buyer when no policy is posted: 30 days, unused, proof of purchase, refund or credit. Change it if he sets his own.
@@ -1475,7 +1457,7 @@ SHOP_JS = """<script>
 SHOP_COUNT = sum(len(items) for _, _, _, items in SHOP)
 PAGES.append(dict(path="shop",nav="Shop",
  title="Shop Kerasilk, Goldwell & amika | Omorfia, Poughkeepsie NY",
- desc="Shop salon hair and skin care at Omorfia in Poughkeepsie, NY: Kerasilk, Goldwell, amika and Repêchage. Pay online and pick up at the front desk.",
+ desc="Shop salon hair care at Omorfia in Poughkeepsie, NY: Kerasilk, Goldwell and amika. Pay online and pick up at the front desk, open seven days.",
  hero_preload="/images/about/a14-product-wall.webp", products=True, no_popups=True,
  body="""
 <section class="page-hero shop-hero ph-noslides">
@@ -1494,11 +1476,11 @@ PAGES.append(dict(path="shop",nav="Shop",
     <h2>Returns</h2>
     <p>Bring back any unused, undamaged product within 30 days, with your receipt or other proof of purchase. You can choose your money back or store credit. This covers sale items too, and there&rsquo;s no restocking fee. Ask the front desk for a written copy of this policy.</p>
   </div>
-  <p class="shop-legal">Rep&ecirc;chage is a registered trademark of Sarkli-Rep&ecirc;chage, Ltd. All other product names and trademarks belong to their owners.</p>
+  <p class="shop-legal">Kerasilk, Goldwell and amika are trademarks of their owners.</p>
 </section>
 <dialog class="pdx" id="pdx" aria-labelledby="pdx-name"><button type="button" class="pdx-x" aria-label="Close">&times;</button><div class="pdx-in"></div></dialog>
 """+SHOP_JS,
- kw="Shop Hair &amp; Skin Care in Poughkeepsie, NY",
+ kw="Shop Hair Care in Poughkeepsie, NY",
  faq=[("Do you ship?","Not right now. Online orders are picked up at our front desk, 751 Dutchess Turnpike in Poughkeepsie, open seven days, 9 AM to 8 PM."),
       ("Can I buy more than one product at once?","Yes. Tap Buy, then Add. Close the checkout, tap Buy on the next product and add that too. Everything stays in one cart until you pay."),
       ("How do I know it's in stock?","The shelf moves faster than this page. If you want to be sure, call (845) 694-4952 before you buy and we'll check for you."),
