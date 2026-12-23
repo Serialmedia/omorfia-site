@@ -1254,13 +1254,17 @@ _idea("A full spa day","⁠$370&ndash;⁠$550 &middot; custom gift card","Massag
 # there and add hold=True here: the card stays up with "Call to order" instead of Buy.
 # Prices in the list are the Boulevard retail prices (cash/debit). The page shows ONE price (his ask Dec 23) and it is the credit card
 # price: New York (Gen. Bus. Law 518) does not let a card customer pay more than the posted price, and Boulevard adds the 3% at checkout.
+# Every online order ships (his ask Dec 23 2026). Boulevard's product checkout has no address box and no shipping charge, so the first Buy
+# of a visit opens the "Where should we ship it?" form; it emails the address to SHIP_EMAIL through FormSubmit (same as the quiz), then
+# Boulevard opens. Kyriacou sets skip it: their own store takes the address.
+SHIP_EMAIL = "stavros@kyriacoubeauty.com"
 SHOP_BIZ, SHOP_LOC = "549d4738-8602-4141-b4b4-f1b11bb4f2a4", "07df9e76-5ce7-4010-92d2-34fbc5ae7929"
 def _pd(slug, name, size, price, good_for, desc, tags, blvd, use="", img=None, travel=False, hold=False, cat="Retail", kc=None):
     return dict(slug=slug, name=name, size=size, price=price, good_for=good_for, desc=desc, tags=tags, blvd=blvd,
                 use=use, img=img or slug, travel=travel, hold=hold, cat=cat, kc=kc)
 # Kyriacou Cosmetics sets sell and ship from their own Shopify store, not Boulevard. kc = the product's handle there.
 # hold=True means it was sold out there on Dec 23 2026; the page checks the store on every visit and switches Buy / Sold out by itself.
-KC_STORE = "https://kyriacoubeauty.com"
+KC_STORE = "https://7gk7g7-s2.myshopify.com"   # Shopify's own address for the store: always forwards to its current domain, so these links survive a domain change
 
 SHOP = [
  ("kerasilk", "Kerasilk", "Vegan salon hair care built around biomimetic silk.", [
@@ -1398,7 +1402,7 @@ def _shop_buy(brand, it):
     full = html.escape(html.unescape(f'{brand} {it["name"]}') + (", travel size" if it["travel"] else ""), quote=True)
     if it["kc"]:
         return (f'<a class="btn btn-primary pd-buy{" is-out" if it["hold"] else ""}" href="{KC_STORE}/products/{it["kc"]}?utm_source=omorfia&amp;utm_medium=shop" '
-                f'target="_blank" rel="noopener" data-kc="{it["kc"]}">{"Sold out" if it["hold"] else "Buy"}<span class="o-sr"> {full}, opens kyriacoubeauty.com</span></a>')
+                f'target="_blank" rel="noopener" data-kc="{it["kc"]}">{"Sold out" if it["hold"] else "Buy"}<span class="o-sr"> {full}, opens the Kyriacou store</span></a>')
     if it["hold"]:
         return f'<a class="btn btn-outline pd-buy" href="tel:{PHONE_TEL}" aria-label="Call to order {full}">Call to order</a>'
     path = f'/cart/menu/{it["cat"].replace(" ","%20")}/p_{it["blvd"]}'
@@ -1470,7 +1474,7 @@ SHOP_JS = """<script>
   var rows=groups.map(function(g){
     var row=g.querySelector('.sg-row'),p=g.querySelector('.sg-prev'),n=g.querySelector('.sg-next');
     function set(){p.disabled=row.scrollLeft<8;n.disabled=row.scrollLeft+row.clientWidth>row.scrollWidth-8}
-    function go(d){row.scrollBy({left:d*Math.max(260,row.clientWidth*.8),behavior:'smooth'})}
+    function go(d){row.scrollBy({left:d*(row.clientWidth+20),behavior:'smooth'})}
     p.addEventListener('click',function(){go(-1)});n.addEventListener('click',function(){go(1)});
     row.addEventListener('scroll',set,{passive:true});window.addEventListener('resize',set);set();
     return {set:set};
@@ -1478,7 +1482,7 @@ SHOP_JS = """<script>
   function open(c){
     if(!dlg||!dlg.showModal)return;
     var g=c.closest('.shop-group').querySelector('h2').textContent,box=dlg.querySelector('.pdx-in');
-    box.innerHTML='<div class="pdx-img"></div><div class="pdx-txt"><p class="pdx-brand"></p><h2 id="pdx-name"></h2><p class="pdx-meta"></p><div class="pdx-desc"></div><p class="pdx-price"></p><div class="pdx-buy"></div><p class="pdx-pick">'+(c.querySelector('[data-kc]')?'Sold by Kyriacou on kyriacoubeauty.com. Ships free in the lower 48 states, usually within 2 business days.':'Ships to you from Omorfia in Poughkeepsie, NY.')+' <a class="pdx-ret" href="#returns">Returns</a> within 30 days.</p></div>';
+    box.innerHTML='<div class="pdx-img"></div><div class="pdx-txt"><p class="pdx-brand"></p><h2 id="pdx-name"></h2><p class="pdx-meta"></p><div class="pdx-desc"></div><p class="pdx-price"></p><div class="pdx-buy"></div><p class="pdx-pick">'+(c.querySelector('[data-kc]')?'Sold and shipped by Kyriacou. Free shipping in the lower 48 states, usually within 2 business days.':'Ships to you from Omorfia in Poughkeepsie, NY.')+' <a class="pdx-ret" href="#returns">Returns</a> within 30 days.</p></div>';
     var im=c.querySelector('img').cloneNode();im.removeAttribute('loading');box.querySelector('.pdx-img').appendChild(im);
     box.querySelector('.pdx-brand').textContent=g;
     box.querySelector('h2').textContent=c.querySelector('.pd-name').textContent;
@@ -1495,9 +1499,47 @@ SHOP_JS = """<script>
       if(e.target===dlg||e.target.closest('.pdx-x,.pd-buy,.pdx-ret'))dlg.close();
     });
   }
+  // Boulevard's checkout takes no shipping address: the first Buy of a visit asks for it here, emails it to the spa, then opens Boulevard
+  var sd=document.getElementById('ship'),sf=document.getElementById('ship-f'),to=document.getElementById('shop-to'),ship=null,next=null,
+      F=['Name','Street','Apt','City','State','ZIP','Email'];
+  try{ship=JSON.parse(sessionStorage.getItem('omorfiaShip'))}catch(e){}
+  function paint(){to.hidden=!ship;if(ship)to.querySelector('span').textContent='Shipping to '+ship.Street+', '+ship.City+'.'}
+  function ask(buy){
+    next=buy;
+    if(ship)F.forEach(function(k){sf.elements[k].value=ship[k]||''});
+    sf.querySelector('[type=submit]').textContent=buy?'Continue to checkout':'Save address';
+    if(dlg&&dlg.open)dlg.close();
+    sd.showModal();sd.scrollTop=0;
+  }
+  if(sd&&sd.showModal){
+    paint();
+    document.addEventListener('click',function(e){
+      var a=e.target.closest('.pd-buy[data-blvd-path]');
+      if(!a||ship)return;
+      e.preventDefault();e.stopPropagation();ask(a);
+    },true);
+    to.querySelector('button').addEventListener('click',function(){ask(null)});
+    sd.addEventListener('click',function(e){if(e.target===sd||e.target.closest('.pdx-x'))sd.close()});
+    sf.addEventListener('submit',function(){
+      // the browser posts the form to the hidden frame by itself; this only fills the last fields and moves on to Boulevard
+      ship={};F.forEach(function(k){ship[k]=sf.elements[k].value.trim()});
+      try{sessionStorage.setItem('omorfiaShip',JSON.stringify(ship))}catch(e){}
+      var b=next,fr=document.getElementById('ship-frame'),gone=false;next=null;
+      sf.elements['_subject'].value='Shipping address: '+ship.Name;
+      sf.elements['First item'].value=b?b.getAttribute('aria-label').replace(/^Buy /,''):'Address change';
+      sf.elements['Submitted'].value=new Date().toLocaleString('en-US');
+      paint();
+      function go(){if(gone)return;gone=true;if(b)b.click()}
+      setTimeout(function(){
+        sd.close();
+        if(window.blvd&&blvd.openBookingWidget)go();
+        else{fr.addEventListener('load',go);setTimeout(go,3000)}   // no pop-up: Boulevard opens as a page, so let the email go out first
+      },0);
+    });
+  }
   // Kyriacou sets: price and availability come from their own store on every visit; if that fails the page keeps what it was built with
   var kc=q('.pd [data-kc]');
-  if(kc.length&&window.fetch)fetch('https://kyriacoubeauty.com/collections/sets/products.json?limit=100',{credentials:'omit'}).then(function(r){return r.json()}).then(function(d){
+  if(kc.length&&window.fetch)fetch('https://7gk7g7-s2.myshopify.com/collections/sets/products.json?limit=100',{credentials:'omit'}).then(function(r){return r.json()}).then(function(d){
     kc.forEach(function(a){
       var p=d.products.filter(function(x){return x.handle===a.getAttribute('data-kc')})[0],v=p&&p.variants[0],c=a.closest('.pd');
       if(!v){c.parentNode.removeChild(c);cards.splice(cards.indexOf(c),1);return}
@@ -1536,7 +1578,7 @@ PAGES.append(dict(path="shop",nav="Shop",
 </section>
 <section class="shop">
 """+shop_filters()+f"""
-  <div class="shop-bar"><p class="shop-n"><span id="shop-count" role="status">{SHOP_COUNT} products</span> &middot; <a href="#returns">Returns</a></p><p class="shop-note">Kerasilk, Goldwell and amika prices include the {CARD_SURCHARGE*100:g}% credit card fee, so debit pays less. Sales tax is added at checkout.</p></div>
+  <div class="shop-bar"><p class="shop-n"><span id="shop-count" role="status">{SHOP_COUNT} products</span> &middot; <a href="#returns">Returns</a></p><p class="shop-to" id="shop-to" hidden><span></span> <button type="button">Change</button></p><p class="shop-note">Kerasilk, Goldwell and amika prices include the {CARD_SURCHARGE*100:g}% credit card fee, so debit pays less. Sales tax is added at checkout.</p></div>
 """+shop_groups()+"""
   <div class="shop-ret" id="returns">
     <h2>Returns</h2>
@@ -1546,10 +1588,31 @@ PAGES.append(dict(path="shop",nav="Shop",
   <p class="shop-legal">All product names and trademarks belong to their owners.</p>
 </section>
 <dialog class="pdx" id="pdx" aria-labelledby="pdx-name"><button type="button" class="pdx-x" aria-label="Close">&times;</button><div class="pdx-in"></div></dialog>
+<dialog class="pdx shp" id="ship" aria-labelledby="ship-h"><button type="button" class="pdx-x" aria-label="Close">&times;</button>
+  <form id="ship-f" action="https://formsubmit.co/"""+SHIP_EMAIL+"""" method="POST" target="ship-frame">
+    <h2 id="ship-h" tabindex="-1" autofocus>Where should we ship it?</h2>
+    <p>You&rsquo;ll pay next. Use the same email there.</p>
+    <input type="hidden" name="_subject" value="Shipping address">
+    <input type="hidden" name="_template" value="table">
+    <input type="hidden" name="_captcha" value="false">
+    <input type="text" name="_honey" class="op-honey" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <label class="w">Full name<input name="Name" type="text" autocomplete="shipping name" required></label>
+    <label class="w">Street address<input name="Street" type="text" autocomplete="shipping address-line1" required></label>
+    <label class="w">Apt or suite (optional)<input name="Apt" type="text" autocomplete="shipping address-line2"></label>
+    <label class="c">City<input name="City" type="text" autocomplete="shipping address-level2" required></label>
+    <label>State<input name="State" type="text" autocomplete="shipping address-level1" required></label>
+    <label>ZIP<input name="ZIP" type="text" autocomplete="shipping postal-code" inputmode="numeric" pattern="[0-9]{5}(-[0-9]{4})?" title="5-digit ZIP code" required></label>
+    <label class="w">Email<input name="Email" type="email" autocomplete="email" required></label>
+    <input type="hidden" name="First item">
+    <input type="hidden" name="Submitted">
+    <input type="hidden" name="Before you ship" value="Check that the order shows as paid in Boulevard">
+    <button class="btn btn-primary" type="submit">Continue to checkout</button>
+  </form></dialog>
+<iframe name="ship-frame" id="ship-frame" class="op-honey" title="Form response" aria-hidden="true" tabindex="-1"></iframe>
 """+SHOP_JS,
  kw="Shop Hair &amp; Skin Care in Poughkeepsie, NY",
  faq=[("Do you ship?","Yes, every online order is shipped. Kyriacou sets ship free within the lower 48 states."),
-      ("Can I buy more than one product at once?","Yes. Tap Buy, then Add. Close the checkout, tap Buy on the next product and add that too. Everything stays in one cart until you pay. Kyriacou sets have their own checkout at kyriacoubeauty.com."),
+      ("Can I buy more than one product at once?","Yes. Tap Buy, then Add. Close the checkout, tap Buy on the next product and add that too. Everything stays in one cart until you pay. Kyriacou sets have their own checkout."),
       ("How do I know it's in stock?","The shelf moves faster than this page. If you want to be sure, call (845) 694-4952 before you buy and we'll check for you."),
       ("Do members get a better price on products?","Yes, memberships include special member pricing on the products we carry at the spa. Ask the front desk for your price before you buy online."),
       ("Can I use an Omorfia gift card?","Yes, in person. Bring yours to the front desk and use it on any product we carry at the spa. Kyriacou sets are sold on their own site, so Omorfia gift cards don't work there."),
@@ -2312,6 +2375,7 @@ PAGES.append(dict(path="contact",nav="Contact",
 # Needed for Meevo online booking and Twilio toll-free SMS verification (opt-in + privacy language).
 LEGAL_ENTITY  = "Omorfia Salon and Suites Poughkeepsie LLC"
 LEGAL_UPDATED = "November 20, 2026"
+PRIVACY_UPDATED = "December 23, 2026"   # shipping address added for the shop
 
 PAGES.append(dict(path="privacy-policy",nav="Privacy Policy",
  title="Privacy Policy | Omorfia Salon & Day Spa, Poughkeepsie NY",
@@ -2320,18 +2384,18 @@ PAGES.append(dict(path="privacy-policy",nav="Privacy Policy",
 <section class="page-hero">
   <h1 class="eyebrow">Privacy Policy</h1>
   <p class="ph-title">Your privacy.</p>
-  <p class="lead">Last updated {LEGAL_UPDATED}</p>
+  <p class="lead">Last updated {PRIVACY_UPDATED}</p>
 </section>
 <section class="wrap legal">
   <p>This Privacy Policy explains how {LEGAL_ENTITY}, doing business as Omorfia Salon &amp; Day Spa (&ldquo;Omorfia,&rdquo; &ldquo;we,&rdquo; &ldquo;us&rdquo;), collects, uses and protects information when you visit our website, book an appointment, buy a gift card or membership, or receive messages from us.</p>
 
   <h2>Information we collect</h2>
-  <p><strong>Information you give us:</strong> your name, mobile phone number, email address, birthday (optional), appointment history, service preferences and notes, and any information you share on intake or consultation forms.</p>
+  <p><strong>Information you give us:</strong> your name, mobile phone number, email address, shipping address (if you order products online), birthday (optional), appointment history, service preferences and notes, and any information you share on intake or consultation forms.</p>
   <p><strong>Payment information:</strong> card payments are processed by our payment processor. We do not store full card numbers on our own systems.</p>
   <p><strong>Website information:</strong> basic technical data such as browser type, pages visited and general location, collected through cookies and similar tools that help the site and our booking widget work.</p>
 
   <h2>How we use your information</h2>
-  <p>We use your information to book, confirm, remind you of and manage appointments; process payments, gift cards and memberships; respond to your questions; keep service records so your provider can give you the right care; send you offers if you have opted in; and run, secure and improve our business and website.</p>
+  <p>We use your information to book, confirm, remind you of and manage appointments; process payments, gift cards and memberships; ship products you order; respond to your questions; keep service records so your provider can give you the right care; send you offers if you have opted in; and run, secure and improve our business and website.</p>
 
   <h2>Text messages (SMS)</h2>
   <p>If you give us your mobile number and agree to receive texts, we may send appointment confirmations, reminders, waitlist and schedule updates, and, only if you separately opt in, promotional messages. Message frequency varies. Message and data rates may apply. Reply <strong>STOP</strong> to opt out at any time, or <strong>HELP</strong> for help. Consent to receive texts is not a condition of any purchase.</p>
@@ -2341,7 +2405,7 @@ PAGES.append(dict(path="privacy-policy",nav="Privacy Policy",
   <p>We send appointment emails and receipts. Marketing emails go only to guests who have opted in, and every marketing email has an unsubscribe link.</p>
 
   <h2>How we share information</h2>
-  <p>We do not sell your personal information. We share it only with service providers that help us run the business, such as our booking and point-of-sale software, payment processor, messaging and email providers, and website host, and only as needed for them to provide those services. We may also disclose information if required by law or to protect the rights and safety of our guests, staff and business.</p>
+  <p>We do not sell your personal information. We share it only with service providers that help us run the business, such as our booking and point-of-sale software, payment processor, messaging and email providers, delivery companies, and website host, and only as needed for them to provide those services. We may also disclose information if required by law or to protect the rights and safety of our guests, staff and business.</p>
 
   <h2>How we protect and keep information</h2>
   <p>We use reasonable administrative, technical and physical safeguards to protect your information. We keep it for as long as needed to provide services, keep accurate business records and meet legal requirements. If a breach of computerized personal information occurs, we will notify affected guests as required by New York law.</p>

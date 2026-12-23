@@ -44,7 +44,7 @@ copy, prices, FAQ answers, hours, phone all live there. Edit → `python3 build.
 - Kyriacou dropdown and Kyriacou Beauty Group mentions removed Nov 29, 2026 (owner: Stavros Kyriacou, Omorfia Spas).
 
 ## Shop (/shop/, added Dec 23, 2026)
-- Products live in the `SHOP` list in build.py. Buy opens the Boulevard pop-up on that product; clients pay there and the spa ships the order (everything bought online is shipped, no pickup).
+- Products live in the `SHOP` list in build.py. Buy opens the Boulevard pop-up on that product; clients pay there and the spa ships the order (everything bought online is shipped, no pickup). Boulevard's product checkout never asks for an address, so the first Buy of a visit opens a short form that emails it to `SHIP_EMAIL`; match it to the paid Boulevard order by name or email.
 - A product sells online only while Online sales is ON for it in Boulevard (Manage > Products > the product).
 - Boulevard does not stop a sale when its stock count is zero. When something sells out: turn Online sales off in Boulevard
   and add `hold=True` to its line in `SHOP` (the card then says "Call to order"), rebuild, push.
