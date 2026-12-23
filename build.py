@@ -105,7 +105,7 @@ TODAY = __import__("datetime").date.today().isoformat()
 OG_IMG = {"":"/images/slides/s08.jpg","hair":"/images/home-hair.jpg","nails":"/images/home-nails.jpg",
           "massage":"/images/home-massage.jpg","facials":"/images/home-facials.jpg",
           "tanning":"/images/home-tanning.jpg","makeup":"/images/home-makeup.jpg",
-          "team":"/images/team/group.jpg","about":"/images/about/a01-interior.jpg"}
+          "team":"/images/team/group.jpg","about":"/images/about/a01-interior.jpg","shop":"/images/shop/shop-shelves.jpg"}
 
 U = "https://images.unsplash.com/"
 Q = "?q=80&w=1600&auto=format&fit=crop"
@@ -228,6 +228,15 @@ def page_schema(p):
                   "image":DOMAIN+"/images/slides/s08.jpg","brand":{"@type":"Brand","name":"Omorfia"},
                   "offers":{"@type":"AggregateOffer","priceCurrency":"USD","lowPrice":"50","highPrice":"500","offerCount":"5",
                             "availability":"https://schema.org/InStock","url":url,"seller":{"@id":DOMAIN+"/#business"}}})
+    if p.get("products"):
+        rows=[(b,it) for _,b,_,items in SHOP for it in items if it["price"] and not it["hold"]]
+        g.append({"@type":"ItemList","@id":url+"#products","name":"Products at Omorfia","numberOfItems":len(rows),
+            "itemListElement":[{"@type":"ListItem","position":i+1,"item":{"@type":"Product",
+                "name":html.unescape(f'{b} {it["name"]}'+(" (travel size)" if it["travel"] else "")),"url":f'{url}#{it["slug"]}',
+                "image":f'{DOMAIN}/images/shop/{it["img"]}.jpg',"description":html.unescape(it["desc"]),
+                "brand":{"@type":"Brand","name":html.unescape(b)},
+                "offers":{"@type":"Offer","price":it["price"],"priceCurrency":"USD","url":f'{url}#{it["slug"]}',
+                          "seller":{"@id":DOMAIN+"/#business"}}}} for i,(b,it) in enumerate(rows)]})
     if p.get("faq"):
         g.append({"@type":"FAQPage","mainEntity":[{"@type":"Question","name":q,
             "acceptedAnswer":{"@type":"Answer","text":dual_text(a,"",False)}} for q,a in p["faq"]]})
@@ -330,6 +339,7 @@ HEAD = """<!DOCTYPE html>
         <a href="/specials/">New Guest Offer</a>
       </div>
     </div>
+    <a href="/shop/">Shop</a>
     <div class="dd">
       <a href="/about/">About <svg class="chev" width="11" height="7" viewBox="0 0 11 7" fill="none" aria-hidden="true"><path d="M1 1l4.5 4.5L10 1" stroke="currentColor" stroke-width="1.4" fill="none"/></svg></a>
       <div class="dd-menu">
@@ -382,7 +392,7 @@ FOOT = """</main>
     <div>
       <p class="foot-h">Explore</p>
       <p><a href="/packages/">Packages</a> &middot; <a href="/memberships/">Memberships</a><br>
-      <a href="/specials/">Specials</a> &middot; <a href="/quiz/">Find Your Match</a> &middot; <a href="/gift-cards/">Gift Cards</a> &middot; <a href="/spa-day-gifts/">Spa Gifts</a><br>
+      <a href="/specials/">Specials</a> &middot; <a href="/quiz/">Find Your Match</a> &middot; <a href="/gift-cards/">Gift Cards</a> &middot; <a href="/spa-day-gifts/">Spa Gifts</a> &middot; <a href="/shop/">Shop</a><br>
       <a href="/team/">Team</a> &middot; <a href="/reviews/">Reviews</a> &middot; <a href="/contact/">Contact</a><br>
       <a href="/menu/">Services &amp; Prices</a> &middot; <a href="/hudson-valley/">Areas We Serve</a></p>
     </div>
@@ -1228,6 +1238,273 @@ _idea("A full spa day","⁠$370&ndash;⁠$550 &middot; custom gift card","Massag
       ("Can I buy a spa gift card online?","Yes — choose \u2060$50, \u2060$100, \u2060$250 or \u2060$500, or any custom amount from \u2060$50 to \u2060$500. It is emailed to you right after checkout. The video above shows how."),
       ("Can I gift a specific service like a massage?","Buy a custom-amount gift card for the exact price (for example $135 for a 60-minute massage), or call (845) 694-4952 and the front desk will set up a card for that service."),
       ("Where is Omorfia?","751 Dutchess Turnpike (Route 44), Poughkeepsie, NY 12603 — the grey and white building sharing a lot with Adams Fairacre Farms. Free parking, open 7 days 9 AM–8 PM.")]))
+
+
+# ---------------------------------------------------------------- shop (retail products, sold through the Boulevard pop-up)
+# Buy opens Boulevard on that product: /cart/menu/<category>/p_<productLocation id>. The client pays there and picks up at the front desk.
+# A product only sells while Boulevard > Manage > Products > [product] > Online sales is ON.
+# Boulevard does NOT stop a sale when its count is zero (tested Dec 23 2026). When something sells out, turn Online sales off
+# there and add hold=True here: the card stays up with "Call to order" instead of Buy.
+# Prices are the Boulevard retail prices (cash/debit); the credit price is added at build time like everywhere else.
+SHOP_BIZ, SHOP_LOC = "549d4738-8602-4141-b4b4-f1b11bb4f2a4", "07df9e76-5ce7-4010-92d2-34fbc5ae7929"
+def _pd(slug, name, size, price, good_for, desc, tags, blvd, use="", img=None, travel=False, hold=False, cat="Retail"):
+    return dict(slug=slug, name=name, size=size, price=price, good_for=good_for, desc=desc, tags=tags, blvd=blvd,
+                use=use, img=img or slug, travel=travel, hold=hold, cat=cat)
+
+SHOP = [
+ ("kerasilk", "Kerasilk", "Vegan salon hair care built around biomimetic silk.", [
+  _pd("kerasilk-recovery-mask","Recovery Mask","6.7 oz","49","Dry, damaged or bleached hair",
+      "A deep treatment for hair that has been through a lot. It puts moisture back into dry, stressed or bleached lengths, and the softness lasts for several washes.",
+      "repair","e6c4f2c6-bb7c-430b-b780-376ec2309780"),
+  _pd("kerasilk-strengthening-bond-builder","Strengthening Bond Builder","3 oz","40","Weak or over-processed hair",
+      "A bond-repair treatment that suits every hair type, even very damaged hair. It rebuilds strength so lengths feel resilient again.",
+      "repair","391dcdcb-5183-4563-be40-8feea7bdf6a2"),
+  _pd("kerasilk-repairing-spray","Repairing Spray","4.2 oz","40","Tangles, dryness and breakage",
+      "A leave-in spray that detangles, adds moisture and helps protect against heat and breakage.",
+      "repair","a3b3497d-6af9-431e-8c94-efdbec4d13f4","Shake first, then leave it in."),
+  _pd("kerasilk-liquid-cuticle-filler","Liquid Cuticle Filler","4.2 oz","40","Rough, frizzy hair",
+      "A leave-in with blue lotus that evens out the surface of the hair for less frizz and more shine.",
+      "frizz repair","06d82cf2-09a8-4424-a2a4-cefab7d2fdb2","Heat activates it, so blow dry or style with a hot tool."),
+  _pd("kerasilk-color-sealer","Color Sealer","2.5 oz","36","Color-treated hair",
+      "A leave-in balm that seals the cuticle, adds gloss and keeps color looking deep.",
+      "color","7240ec03-3c95-4982-af53-aca5a691a953"),
+  _pd("kerasilk-color-protecting-conditioner","Color Protecting Conditioner","6.7 oz","35","Color-treated hair",
+      "A conditioner with raspberry seed oil that detangles and helps slow color fading.",
+      "color","df4b32a5-4377-49c6-85df-d62564c1c37d"),
+  _pd("kerasilk-multi-benefit-hair-oil","Multi-Benefit Hair Oil","1.6 oz","35","Split ends, frizz and heat",
+      "A shea-based oil that smooths split ends and adds polish. Kerasilk rates it for heat up to 446&deg;F and up to 72 hours of frizz control.",
+      "frizz styling","b9ee856e-e4a0-4cd5-96bd-1fc0dc22e1e0"),
+  _pd("kerasilk-flat-iron-spray","Flat Iron Spray","2.5 oz","40","Sleek, straight styles",
+      "A shea oil mist for smooth, straight hair. Kerasilk rates it for heat up to 446&deg;F and up to 72 hours of humidity protection.",
+      "frizz styling","d537fd32-f4b7-4983-88c7-aca6d4e2e4f4","Spray on dry hair before you flat iron."),
+  _pd("kerasilk-volumizing-spray","Volumizing Spray","4.2 oz","40","Fine, flat hair",
+      "A leave-in with blue lotus that lifts limp hair and gives it a light hold that still moves.",
+      "volume styling","224a6ae3-1c4b-4458-b1b8-de1d1181225f"),
+  _pd("kerasilk-texturizing-finishing-spray","Texturizing Finishing Spray","5.3 oz","35","Texture and body",
+      "A finishing spray that adds texture and body, with a flexible hold you can restyle.",
+      "volume styling","a1edc3b5-bf50-4eab-aaa6-1a7fe661d3cc"),
+  _pd("kerasilk-recovery-mask-travel","Recovery Mask","Travel size","5","Dry, damaged or bleached hair",
+      "The same deep moisture treatment in a size for your bag, or for trying it before you buy the jar.",
+      "repair travel","db9805b2-32bf-444f-9860-63507d474c16",img="kerasilk-recovery-mask",travel=True),
+  _pd("kerasilk-bond-builder-travel","Strengthening Bond Builder","Travel size","5","Weak or over-processed hair",
+      "The bond-repair treatment in a small size. It suits every hair type, even very damaged hair.",
+      "repair travel","c63bd70d-e188-409b-bc0c-ec165641b000",img="kerasilk-strengthening-bond-builder",travel=True),
+  _pd("kerasilk-strengthening-mask-travel","Strengthening Mask","Travel size","2.50","Fine, limp or weak hair",
+      "A strengthening mask with konjac root that won&rsquo;t weigh fine hair down.",
+      "repair volume travel","72704642-5e20-43c6-ba14-b13b1a90de44","Leave on for 5 minutes, then rinse.",img="kerasilk-strengthening-mask",travel=True),
+  _pd("kerasilk-curl-balm-travel","Curl Balm","Travel size","2.50","Curls that frizz",
+      "A balm that defines curls. Kerasilk rates it for up to 72 hours of frizz and humidity control.",
+      "curls frizz travel","353f5d2e-d530-409c-8c3e-593bbd0301a5","Leave it in, or rinse after 2 minutes.",img="kerasilk-curl-balm",travel=True),
+  _pd("kerasilk-smoothing-travel","Smoothing Shampoo and Conditioner","Travel size","5","Coarse, frizzy hair",
+      "Shampoo and conditioner with shea oil that soften coarse hair and calm frizz.",
+      "frizz travel","6b199391-080f-431e-8e5b-d86764777a62",img="kerasilk-smoothing-duo",travel=True),
+  _pd("kerasilk-volumizing-travel","Volumizing Shampoo and Conditioner","Travel size","5","Fine, flat hair",
+      "Shampoo and conditioner with blue lotus that give fine hair more body.",
+      "volume travel","3841110f-2cdf-458b-8bda-5ebfb369de2a",img="kerasilk-volumizing-duo",travel=True),
+  _pd("kerasilk-texturizing-spray-travel","Texturizing Finishing Spray","Travel size","5","Texture and body",
+      "The texture spray in a size for your bag. Body and a flexible hold you can restyle.",
+      "volume styling travel","2e954df9-dc99-40b3-9ef4-d126f19c429b",img="kerasilk-texturizing-finishing-spray",travel=True),
+ ]),
+ ("goldwell", "Goldwell", "Color and repair care for thick, coarse hair, plus a blow-dry balm.", [
+  _pd("goldwell-color-extra-rich-shampoo","Color Extra Rich Brilliance Shampoo","10.1 oz","20.44","Thick, coarse, colored hair",
+      "A Dualsenses shampoo made without SLS or SLES. It cleans thick or coarse hair while helping color hold on.",
+      "color","31621987-55ce-4bf7-95f3-fa00d3a09ba9"),
+  _pd("goldwell-color-extra-rich-conditioner","Color Extra Rich Brilliance Conditioner","10.1 oz","21.70","Thick, coarse, colored hair",
+      "The Dualsenses conditioner to pair with it. Detangles thick or coarse colored hair and brings up the shine.",
+      "color","5b9b883e-a5b5-4e81-be56-7ae219a1c571"),
+  _pd("goldwell-rich-repair-shampoo","Rich Repair Restoring Shampoo","10.1 oz","20.44","Thick, dry or damaged hair",
+      "A Dualsenses shampoo that smooths thick, dry or damaged hair and adds shine.",
+      "repair","a1876ce3-03e7-48ff-b95d-587095fa5698"),
+  _pd("goldwell-rich-repair-conditioner","Rich Repair Restoring Conditioner","10.1 oz","21.70","Thick, dry or damaged hair",
+      "The Dualsenses conditioner to pair with it. Detangles dry or damaged hair and helps reduce breakage.",
+      "repair","ae069b9f-f7f6-454f-93e9-b93a1d71a37b"),
+  _pd("goldwell-straightening-balm","StyleSign Straightening Balm","3.3 oz","26.66","Medium to coarse hair",
+      "A blow-dry balm for smoother, straighter styles. Goldwell rates it for heat up to 446&deg;F and up to 72 hours of frizz and humidity control.",
+      "frizz styling","083956d3-f182-4f66-a545-d49b8a508524","Work into towel-dried hair, then blow dry."),
+ ]),
+ ("amika", "amika", "Bright, friendly hair care with sea buckthorn as its signature ingredient.", [
+  _pd("amika-soulfood-mask","Soulfood Nourishing Mask","8 oz","36","Hair that needs deep conditioning",
+      "A rich, creamy mask with sea buckthorn and jojoba seed oil. Softens and adds shine without weighing hair down.",
+      "repair","023a8fc8-d862-41f3-bd55-09598c6e4e7f","After shampooing, massage it through, then rinse."),
+  _pd("amika-soulstruck-mask","Soulstruck Dry Hair Mask","5.3 oz","31","Dry, brittle hair between washes",
+      "A mask in a spray. It softens and moisturizes dry or dull hair in seconds, and it works on extensions and braids too.",
+      "repair","5322a37b-b7cd-4112-997b-b245ac977b1c","Spray on dry hair. No rinse."),
+  _pd("amika-superfruit-star-oil","Superfruit Star Styling Oil","1.7 oz","32","Frizz, shine and heat",
+      "A light, non-greasy oil that smooths frizz and adds shine. amika rates it for heat up to 450&deg;F.",
+      "frizz styling","da5f323d-1324-4427-877b-493af4d081dd","Use on damp or dry hair."),
+  _pd("amika-supernova-cream","Supernova Moisture and Shine Cream","3.3 oz","30","Softness and shine",
+      "A light leave-in cream that adds moisture, softness and shine.",
+      "styling","4d6fdf10-cecd-4709-a7a9-0f2d8b112a2f","Work through damp hair and style, or smooth a little over dry flyaways."),
+  _pd("amika-the-shield","The Shield Anti-Humidity Spray","5.3 oz","36","Humidity and heat",
+      "An invisible spray that keeps a smooth style smooth. amika rates it for 24 hours against frizz and humidity, and for heat up to 450&deg;F.",
+      "frizz styling","f8bd98d5-23a7-4f5d-a354-1f3b8d90b904"),
+  _pd("amika-fluxus-hairspray","Fluxus Touchable Hairspray","8.2 oz","25","Soft, flexible hold",
+      "A hairspray you can still run your fingers through. Helps a blowout last, with no stickiness or flaking.",
+      "styling","f21df878-502a-4d91-9d4d-55431b24773b","Shake, then spray on styled hair."),
+  _pd("amika-headstrong-hairspray","Headstrong Intense Hold Hairspray","8.2 oz","27","Strong hold",
+      "A fast-drying finishing spray with provitamin B5, for styles that need to stay put.",
+      "styling","244ea6e3-27c7-4405-bd4a-5b3ee54ca5d9","Style first, then spray."),
+  _pd("amika-power-hour-curl-spray","Power Hour Curl Refreshing Spray","6.7 oz","30","Waves, curls and coils",
+      "Brings second- and third-day curls back with moisture, definition and a soft hold.",
+      "curls","d924969e-1639-4d8e-b39e-a750e2353a8a","Mist through dry hair and scrunch upward."),
+  _pd("amika-forget-frizz-shampoo","Forget Frizz Anti-Frizz Shampoo","9.2 oz","31","Medium to thick hair that frizzes",
+      "A smoothing shampoo that adds light moisture. amika rates it for up to 72 hours of frizz control.",
+      "frizz","eecc5341-08a6-4f58-9b89-e7b52ee5ee07"),
+  _pd("amika-big-hit-conditioner","Big Hit Volumizing Conditioner","9.2 oz","36","Fine to medium hair",
+      "A weightless conditioner that adds moisture while it builds volume, with caffeine for flat hair.",
+      "volume","f6dce278-74c3-4115-9dd0-7e3c4011989b"),
+  _pd("amika-bust-your-brass-shampoo","Bust Your Brass Cool Blonde Shampoo","9.2 oz","31","Blonde, silver and gray hair",
+      "A purple shampoo that cools yellow, brassy tones while it hydrates and strengthens.",
+      "color","5215a0f8-6b4e-4aa5-9841-72642fd4315e"),
+  _pd("amika-reset-shampoo","Reset Clarifying Gel Shampoo","6.7 oz","28","Oily scalps and product buildup",
+      "A gel that turns to foam, with pink clay and charcoal to lift away oil and buildup.",
+      "","8115fb37-f0ed-4b27-9023-843b04b789d0"),
+  _pd("amika-reset-conditioner","Reset Cooling Gel Conditioner","6.7 oz","30","Light moisture for oily roots",
+      "A light gel conditioner with menthol for a cool, fresh feel.",
+      "","e0ae9f74-2077-4c15-b29b-06d21199c587","Leave on for 1 to 2 minutes, then rinse."),
+ ]),
+ ("repechage", "Rep&ecirc;chage", "Seaweed-based skin care. Each starter kit is a five-step routine.", [
+  # held (call to order): Boulevard shows none of these in stock, and Hydra Blue is listed there at both $110 and $120
+  _pd("repechage-hydra-blue-starter","Hydra Blue Starter Kit","5 pieces",None,"All skin types",
+      "Foaming cleanser, mist, C-Serum, hydrating cream and eye cream.",
+      "","22c4fd0e-79f5-41b1-8577-123a7e1c7261",hold=True,cat="Other Products"),
+  _pd("repechage-hydra-4-starter","Hydra 4 Starter Kit","5 pieces","110","Sensitive skin",
+      "Cleanser, soothing toner, Red-Out serum, day cream and clay mask.",
+      "","ea96d323-ba97-4655-8a0c-ffd27f47dfc0",hold=True,cat="Other Products"),
+  _pd("repechage-t-zone-starter","T-Zone Balance Starter Kit","5 pieces","100","Combination skin",
+      "Cleanser, toner, hydrating serum, moisturizer and a honey and almond scrub. Contains almond and honey.",
+      "","43cc27df-3fa4-4381-8248-90feadb1e177",hold=True,cat="Other Products"),
+  _pd("repechage-vita-cura-starter","Vita Cura Starter Kit","5 pieces","120","Mature skin",
+      "Cleansing cream, renewal toner, renewal serum, Opti-Lift serum and Triple Firming Cream.",
+      "","508cb20c-44f1-464e-9934-ba8b7aac6054",hold=True,cat="Other Products"),
+  _pd("repechage-biolight-starter","Biolight Starter Kit","5 pieces","110","Dull or uneven skin",
+      "Cleanser, toner, serum, day cream and overnight cream.",
+      "","57cc3669-ef8a-4a3c-8565-ccd1cf4a99ca",hold=True,cat="Other Products"),
+ ]),
+]
+# Returns: NY Gen. Bus. Law 218-a makes online stores show (or link) their refund policy before checkout. The text on the page is
+# what that law already gives a buyer when no policy is posted: 30 days, unused, proof of purchase, refund or credit. Change it if he sets his own.
+SHOP_NEEDS = [("frizz","Frizz"),("color","Color care"),("repair","Dry &amp; damaged"),("volume","Volume"),
+              ("curls","Curls"),("styling","Styling"),("travel","Travel size")]
+
+def _shop_buy(brand, it):
+    full = html.escape(html.unescape(f'{brand} {it["name"]}') + (", travel size" if it["travel"] else ""), quote=True)
+    if it["hold"]:
+        return f'<a class="btn btn-outline pd-buy" href="tel:{PHONE_TEL}" aria-label="Call to order {full}">Call to order</a>'
+    path = f'/cart/menu/{it["cat"].replace(" ","%20")}/p_{it["blvd"]}'
+    # hosted Boulevard page for the same product: the link still works if the pop-up script is blocked
+    url = html.escape(f'https://www.joinblvd.com/b/{SHOP_BIZ}/widget?locationId={SHOP_LOC}'
+                      f'&path={path.replace("%","%25").replace("/","%2F")}&visitType=PRODUCT', quote=True)
+    return (f'<a class="btn btn-primary pd-buy" href="{url}" data-blvd-path="{path}" data-blvd-type="PRODUCT" '
+            f'data-fallback="{url}" aria-label="Buy {full}">Buy</a>')
+
+def _shop_card(key, brand, it):
+    price = f'<p class="pd-price">${it["price"]}</p>' if it["price"] else '<p class="pd-price pd-ask">Call for price</p>'
+    alt = html.escape(html.unescape(f'{brand} {it["name"]}'), quote=True) + (" (full size shown)" if it["travel"] else "")
+    use = f'<p class="pd-use"><strong>How to use</strong> {it["use"]}</p>' if it["use"] else ""
+    shot = '<p class="pd-shot">Photo shows the full size.</p>' if it["travel"] else ""
+    return f'''<article class="pd" id="{it["slug"]}" data-brand="{key}" data-tags="{it["tags"]}">
+  <div class="pd-img"><img src="/images/shop/{it["img"]}.webp" alt="{alt}" width="720" height="900" loading="lazy" decoding="async">{'<span class="pd-tag">Travel size</span>' if it["travel"] else ""}</div>
+  <h3 class="pd-name"><button type="button" class="pd-open" aria-haspopup="dialog">{it["name"]}</button></h3>
+  <p class="pd-meta">{it["size"]}</p>
+  <p class="pd-for">{it["good_for"]}</p>
+  {price}
+  {_shop_buy(brand, it)}
+  <div class="pd-more" hidden><p>{it["desc"]}</p>{use}{shot}</div>
+</article>'''
+
+def shop_groups():
+    out = []
+    for key, brand, line, items in SHOP:
+        out.append(f'<div class="shop-group" id="{key}" data-brand="{key}"><div class="shop-gh"><h2>{brand}</h2><p>{line}</p>'
+                   f'<p class="shop-gl">Pickup only &middot; <a href="#returns">Returns</a></p></div>\n'
+                   f'<div class="shop-grid">\n' + "\n".join(_shop_card(key, brand, it) for it in items) + '\n</div></div>')
+    return "\n".join(out)
+
+def shop_filters():
+    brands = "".join(f'<button type="button" class="sf" data-f="{k}" aria-pressed="false">{b}</button>' for k, b, _, _ in SHOP)
+    needs = "".join(f'<button type="button" class="sf" data-f="{k}" aria-pressed="false">{n}</button>' for k, n in SHOP_NEEDS)
+    return (f'<div class="shop-filters" role="group" aria-label="Filter products">'
+            f'<div class="sf-row"><button type="button" class="sf" data-f="all" aria-pressed="true">All</button>{brands}</div>'
+            f'<div class="sf-row">{needs}</div></div>')
+
+SHOP_JS = """<script>
+(function(){
+  var cards=[].slice.call(document.querySelectorAll('.pd')),groups=[].slice.call(document.querySelectorAll('.shop-group')),
+      chips=[].slice.call(document.querySelectorAll('.sf')),count=document.getElementById('shop-count'),dlg=document.getElementById('pdx');
+  function show(k){
+    var n=0;
+    cards.forEach(function(c){
+      var on=k==='all'||c.getAttribute('data-brand')===k||(' '+c.getAttribute('data-tags')+' ').indexOf(' '+k+' ')>-1;
+      c.hidden=!on;if(on)n++;
+    });
+    groups.forEach(function(g){g.hidden=!g.querySelector('.pd:not([hidden])')});
+    chips.forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-f')===k?'true':'false')});
+    count.textContent=n+(n===1?' product':' products');
+  }
+  chips.forEach(function(b){b.addEventListener('click',function(){show(b.getAttribute('data-f'))})});
+  function open(c){
+    if(!dlg||!dlg.showModal)return;
+    var g=c.parentNode.parentNode.querySelector('h2').textContent,box=dlg.querySelector('.pdx-in');
+    box.innerHTML='<div class="pdx-img"></div><div class="pdx-txt"><p class="eyebrow"></p><h2 id="pdx-name"></h2><p class="pdx-meta"></p><div class="pdx-desc"></div><div class="pdx-price"></div><div class="pdx-buy"></div><p class="pdx-pick">Pick up at the front desk, 751 Dutchess Turnpike, Poughkeepsie. We don&rsquo;t ship. <a class="pdx-ret" href="#returns">Returns</a> within 30 days.</p></div>';
+    var im=c.querySelector('img').cloneNode();im.removeAttribute('loading');box.querySelector('.pdx-img').appendChild(im);
+    box.querySelector('.eyebrow').textContent=g;
+    box.querySelector('h2').textContent=c.querySelector('.pd-name').textContent;
+    box.querySelector('.pdx-meta').textContent=c.querySelector('.pd-meta').textContent+' \\u00b7 '+c.querySelector('.pd-for').textContent;
+    box.querySelector('.pdx-desc').innerHTML=c.querySelector('.pd-more').innerHTML;
+    box.querySelector('.pdx-price').appendChild(c.querySelector('.pd-price').cloneNode(true));
+    box.querySelector('.pdx-buy').appendChild(c.querySelector('.pd-buy').cloneNode(true));
+    dlg.showModal();dlg.scrollTop=0;
+  }
+  document.querySelectorAll('.pd-open').forEach(function(b){b.addEventListener('click',function(){open(b.closest('.pd'))})});
+  if(dlg){
+    dlg.addEventListener('click',function(e){
+      // close on the X, on the dark area, on the Returns link, and on Buy (the Boulevard pop-up has to open on top)
+      if(e.target===dlg||e.target.closest('.pdx-x,.pd-buy,.pdx-ret'))dlg.close();
+    });
+  }
+  // links such as /shop/#amika or /shop/#kerasilk-recovery-mask
+  var h=location.hash.slice(1);
+  if(h){
+    var chip=chips.filter(function(b){return b.getAttribute('data-f')===h})[0],card=cards.filter(function(c){return c.id===h})[0];
+    if(chip)show(h);else if(card)open(card);
+  }
+})();
+</script>"""
+
+SHOP_COUNT = sum(len(items) for _, _, _, items in SHOP)
+PAGES.append(dict(path="shop",nav="Shop",
+ title="Shop Kerasilk, Goldwell & amika | Omorfia, Poughkeepsie NY",
+ desc="Shop salon hair and skin care at Omorfia in Poughkeepsie, NY: Kerasilk, Goldwell, amika and Repêchage. Pay online and pick up at the front desk.",
+ hero_preload="/images/about/a14-product-wall.webp", products=True, no_popups=True,
+ body="""
+<section class="page-hero shop-hero ph-noslides">
+  <div class="shop-hero-txt">
+  <p class="eyebrow">Shop</p>
+  <h1>From our shelves to yours.</h1>
+  <p class="lead">Buy online and pick up at our front desk in Poughkeepsie, open seven days, 9 AM to 8 PM.</p>
+  </div>
+  <div class="shop-hero-img"><img src="/images/about/a14-product-wall.webp" alt="The product wall at Omorfia, with Kerasilk, amika and Goldwell on glass shelves" width="1200" height="1500" fetchpriority="high"></div>
+</section>
+<section class="shop">
+"""+shop_filters()+f"""
+  <div class="shop-bar"><p class="shop-n"><span id="shop-count" role="status">{SHOP_COUNT} products</span> &middot; Pickup only &middot; <a href="#returns">Returns</a></p><p class="card-note">Prices are before sales tax. {html.escape(CARD_NOTICE)}</p></div>
+"""+shop_groups()+"""
+  <div class="shop-ret" id="returns">
+    <h2>Returns</h2>
+    <p>Bring back any unused, undamaged product within 30 days, with your receipt or other proof of purchase. You can choose your money back or store credit. This covers sale items too, and there&rsquo;s no restocking fee. Ask the front desk for a written copy of this policy.</p>
+  </div>
+  <p class="shop-legal">Rep&ecirc;chage is a registered trademark of Sarkli-Rep&ecirc;chage, Ltd. All other product names and trademarks belong to their owners.</p>
+</section>
+<dialog class="pdx" id="pdx" aria-labelledby="pdx-name"><button type="button" class="pdx-x" aria-label="Close">&times;</button><div class="pdx-in"></div></dialog>
+"""+SHOP_JS,
+ kw="Shop Hair &amp; Skin Care in Poughkeepsie, NY",
+ faq=[("Do you ship?","Not right now. Online orders are picked up at our front desk, 751 Dutchess Turnpike in Poughkeepsie, open seven days, 9 AM to 8 PM."),
+      ("Can I buy more than one product at once?","Yes. Tap Buy, then Add. Close the checkout, tap Buy on the next product and add that too. Everything stays in one cart until you pay."),
+      ("How do I know it's in stock?","The shelf moves faster than this page. If you want to be sure, call (845) 694-4952 before you buy and we'll check for you."),
+      ("Do members get a better price on products?","Yes, memberships include special member pricing on products. Ask the front desk for your price before you buy online."),
+      ("Can I use an Omorfia gift card?","Yes, gift cards work on products. Bring yours to the front desk."),
+      ("Where can I see the ingredients?","The full list is printed on each package. If you have an allergy or sensitive skin, ask us to check it for you before you buy.")]))
 
 
 # ---------------------------------------------------------------- team
@@ -2763,10 +3040,14 @@ def render(p):
     # package Buy buttons: with ONLINE="meevo" a plain link to Meevo eGift (no script, cache or pop-up can stop it); with "blvd" the Boulevard package pop-up
     doc=re.sub(r'__PKG_(p_[0-9a-f-]+)__', lambda m: ('href="'+MEEVO_GIFT_URL.replace("&","&amp;")+'"') if ONLINE=="meevo"
                else f'href="#book" data-blvd-path="/cart/menu/Packages/{m.group(1)}" data-blvd-type="PACKAGE"', doc)
-    doc=doc.replace("</body>", (GIFT_POP+AA_POP if ACTIVE_POP=="gift" else OFFER_POP.replace("{book}",BOOK_URL))+BLVD_JS.replace("__MEEVO__",MEEVO_BOOK_URL.replace("'","%27")).replace("__MEEVO_GIFT__",MEEVO_GIFT_URL.replace("'","%27")).replace("__MEEVO_MEMBER__",MEEVO_MEMBER_URL.replace("'","%27")).replace("__ONLINE__",ONLINE).replace("__BOOK__",BOOK_ONLINE)+"</body>")
+    pops="" if p.get("no_popups") else (GIFT_POP+AA_POP if ACTIVE_POP=="gift" else OFFER_POP.replace("{book}",BOOK_URL))   # shop: don't interrupt a purchase
+    doc=doc.replace("</body>", pops+BLVD_JS.replace("__MEEVO__",MEEVO_BOOK_URL.replace("'","%27")).replace("__MEEVO_GIFT__",MEEVO_GIFT_URL.replace("'","%27")).replace("__MEEVO_MEMBER__",MEEVO_MEMBER_URL.replace("'","%27")).replace("__ONLINE__",ONLINE).replace("__BOOK__",BOOK_ONLINE)+"</body>")
     doc=add_member_buttons(doc)
     if p["path"]=="packages":
         doc=point_package_book_buttons(doc)
+    if p.get("hero_preload"):
+        doc=doc.replace('<link rel="preload" as="image" href="/images/slides/s08.webp" fetchpriority="high">',
+                        f'<link rel="preload" as="image" href="{p["hero_preload"]}" fetchpriority="high">')
     d=os.path.join(OUT,p["path"]) if p["path"] else OUT
     os.makedirs(d,exist_ok=True)
     open(os.path.join(d,"index.html"),"w").write(inject_hero_slides(doc))

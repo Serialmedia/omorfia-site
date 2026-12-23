@@ -42,3 +42,12 @@ copy, prices, FAQ answers, hours, phone all live there. Edit → `python3 build.
   reviews (copy 3–6 favorites into REVIEWS in build.py).
 
 - Kyriacou dropdown and Kyriacou Beauty Group mentions removed Nov 29, 2026 (owner: Stavros Kyriacou, Omorfia Spas).
+
+## Shop (/shop/, added Dec 23, 2026)
+- Products live in the `SHOP` list in build.py. Buy opens the Boulevard pop-up on that product; clients pay there and pick up at the front desk.
+- A product sells online only while Online sales is ON for it in Boulevard (Manage > Products > the product).
+- Boulevard does not stop a sale when its stock count is zero. When something sells out: turn Online sales off in Boulevard
+  and add `hold=True` to its line in `SHOP` (the card then says "Call to order"), rebuild, push.
+- Prices are typed in from Boulevard's price for this location. If a price changes there, change it here too.
+- Repechage kits are on hold until their stock is confirmed. Hydra Blue has two prices in Boulevard ($110 and $120), so it shows "Call for price".
+- Returns text: New York requires online stores to show a refund policy before checkout (Gen. Bus. Law 218-a). Edit it in the shop page body.
