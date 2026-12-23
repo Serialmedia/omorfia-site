@@ -48,6 +48,8 @@ copy, prices, FAQ answers, hours, phone all live there. Edit → `python3 build.
 - A product sells online only while Online sales is ON for it in Boulevard (Manage > Products > the product).
 - Boulevard does not stop a sale when its stock count is zero. When something sells out: turn Online sales off in Boulevard
   and add `hold=True` to its line in `SHOP` (the card then says "Call to order"), rebuild, push.
-- Prices are typed in from Boulevard's price for this location. If a price changes there, change it here too.
+- Prices in `SHOP` are Boulevard's price for this location. If a price changes there, change it here too.
+- The page shows one price per product: Boulevard's price plus the 3% credit card fee. New York does not allow charging a card customer more than the posted price (Gen. Bus. Law 518).
+- Layout: "All" shows one swipe row per brand. Picking a brand or a need shows the matches as a grid.
 - Repechage is left out on purpose (his ask, Dec 23, 2026).
 - Returns text: New York requires online stores to show a refund policy before checkout (Gen. Bus. Law 218-a). Edit it in the shop page body.

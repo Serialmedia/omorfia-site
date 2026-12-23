@@ -76,7 +76,7 @@ def dual_text(s, page="", html_out=True):
         out.append(s[last:m.start()]); out.append(_dual_markup(cash_s, card_s, html_out)); last=m.end()
     out.append(s[last:]); return "".join(out)
 
-SINGLE_PAGES = {"memberships", "packages"}   # his ask Nov 30: memberships and packages show one regular price, no credit price
+SINGLE_PAGES = {"memberships", "packages", "shop"}   # his ask Nov 30: memberships and packages show one regular price, no credit price. shop (Dec 23): one price too, see _shop_price
 def dual_html(doc, page=""):
     """Apply dual_text to text nodes only (never inside tags, scripts, styles or attributes)."""
     if page in SINGLE_PAGES: return doc
@@ -235,7 +235,7 @@ def page_schema(p):
                 "name":html.unescape(f'{b} {it["name"]}'+(" (travel size)" if it["travel"] else "")),"url":f'{url}#{it["slug"]}',
                 "image":f'{DOMAIN}/images/shop/{it["img"]}.jpg',"description":html.unescape(it["desc"]),
                 "brand":{"@type":"Brand","name":html.unescape(b)},
-                "offers":{"@type":"Offer","price":it["price"],"priceCurrency":"USD","url":f'{url}#{it["slug"]}',
+                "offers":{"@type":"Offer","price":_shop_price(it),"priceCurrency":"USD","url":f'{url}#{it["slug"]}',
                           "seller":{"@id":DOMAIN+"/#business"}}}} for i,(b,it) in enumerate(rows)]})
     if p.get("faq"):
         g.append({"@type":"FAQPage","mainEntity":[{"@type":"Question","name":q,
@@ -1245,7 +1245,8 @@ _idea("A full spa day","⁠$370&ndash;⁠$550 &middot; custom gift card","Massag
 # A product only sells while Boulevard > Manage > Products > [product] > Online sales is ON.
 # Boulevard does NOT stop a sale when its count is zero (tested Dec 23 2026). When something sells out, turn Online sales off
 # there and add hold=True here: the card stays up with "Call to order" instead of Buy.
-# Prices are the Boulevard retail prices (cash/debit); the credit price is added at build time like everywhere else.
+# Prices in the list are the Boulevard retail prices (cash/debit). The page shows ONE price (his ask Dec 23) and it is the credit card
+# price: New York (Gen. Bus. Law 518) does not let a card customer pay more than the posted price, and Boulevard adds the 3% at checkout.
 SHOP_BIZ, SHOP_LOC = "549d4738-8602-4141-b4b4-f1b11bb4f2a4", "07df9e76-5ce7-4010-92d2-34fbc5ae7929"
 def _pd(slug, name, size, price, good_for, desc, tags, blvd, use="", img=None, travel=False, hold=False, cat="Retail"):
     return dict(slug=slug, name=name, size=size, price=price, good_for=good_for, desc=desc, tags=tags, blvd=blvd,
@@ -1380,65 +1381,86 @@ def _shop_buy(brand, it):
     return (f'<a class="btn btn-primary pd-buy" href="{url}" data-blvd-path="{path}" data-blvd-type="PRODUCT" '
             f'data-fallback="{url}" aria-label="Buy {full}">Buy</a>')
 
+def _shop_price(it):
+    return card_price(it["price"])   # Boulevard price + the 3% credit card fee = the most anyone pays before sales tax
+
 def _shop_card(key, brand, it):
-    price = f'<p class="pd-price">${it["price"]}</p>' if it["price"] else '<p class="pd-price pd-ask">Call for price</p>'
+    price = f'${_shop_price(it)}' if it["price"] else 'Call for price'
     alt = html.escape(html.unescape(f'{brand} {it["name"]}'), quote=True) + (" (full size shown)" if it["travel"] else "")
     use = f'<p class="pd-use"><strong>How to use</strong> {it["use"]}</p>' if it["use"] else ""
     shot = '<p class="pd-shot">Photo shows the full size.</p>' if it["travel"] else ""
     return f'''<article class="pd" id="{it["slug"]}" data-brand="{key}" data-tags="{it["tags"]}">
-  <div class="pd-img"><img src="/images/shop/{it["img"]}.webp" alt="{alt}" width="720" height="900" loading="lazy" decoding="async">{'<span class="pd-tag">Travel size</span>' if it["travel"] else ""}</div>
-  <h3 class="pd-name"><button type="button" class="pd-open" aria-haspopup="dialog">{it["name"]}</button></h3>
-  <p class="pd-meta">{it["size"]}</p>
-  <p class="pd-for">{it["good_for"]}</p>
-  {price}
+  <div class="pd-img"><img src="/images/shop/{it["img"]}.webp" alt="{alt}" width="720" height="800" loading="lazy" decoding="async">{'<span class="pd-tag">Travel size</span>' if it["travel"] else ""}</div>
   {_shop_buy(brand, it)}
+  <h3 class="pd-name"><button type="button" class="pd-open" aria-haspopup="dialog">{it["name"]}</button></h3>
+  <p class="pd-for">{it["good_for"]}</p>
+  <p class="pd-price"><span class="pd-amt">{price}</span> <span class="pd-meta"{" hidden" if it["travel"] else ""}>{it["size"]}</span></p>
   <div class="pd-more" hidden><p>{it["desc"]}</p>{use}{shot}</div>
 </article>'''
 
 def shop_groups():
     out = []
+    arrow = '<svg width="18" height="12" viewBox="0 0 18 12" fill="none" aria-hidden="true"><path d="M1 6h15M11.5 1.5L16 6l-4.5 4.5" stroke="currentColor" stroke-width="1.3"/></svg>'
     for key, brand, line, items in SHOP:
-        out.append(f'<div class="shop-group" id="{key}" data-brand="{key}"><div class="shop-gh"><h2>{brand}</h2><p>{line}</p>'
-                   f'<p class="shop-gl">Pickup only &middot; <a href="#returns">Returns</a></p></div>\n'
-                   f'<div class="shop-grid">\n' + "\n".join(_shop_card(key, brand, it) for it in items) + '\n</div></div>')
+        out.append(f'<div class="shop-group" id="{key}" data-brand="{key}"><div class="sg-head"><h2>{brand}</h2><p class="sg-line">{line}</p>'
+                   f'<div class="sg-nav"><button type="button" class="sg-all" data-f="{key}">See all {len(items)}</button>'
+                   f'<button type="button" class="sg-arr sg-prev" aria-label="Previous {brand} products" disabled>{arrow}</button>'
+                   f'<button type="button" class="sg-arr sg-next" aria-label="More {brand} products">{arrow}</button></div></div>\n'
+                   f'<div class="sg-row" tabindex="0" role="group" aria-label="{brand} products">\n' + "\n".join(_shop_card(key, brand, it) for it in items) + '\n</div></div>')
     return "\n".join(out)
 
 def shop_filters():
     brands = "".join(f'<button type="button" class="sf" data-f="{k}" aria-pressed="false">{b}</button>' for k, b, _, _ in SHOP)
-    needs = "".join(f'<button type="button" class="sf" data-f="{k}" aria-pressed="false">{n}</button>' for k, n in SHOP_NEEDS)
-    return (f'<div class="shop-filters" role="group" aria-label="Filter products">'
-            f'<div class="sf-row"><button type="button" class="sf" data-f="all" aria-pressed="true">All</button>{brands}</div>'
-            f'<div class="sf-row">{needs}</div></div>')
+    needs = "".join(f'<option value="{k}">{n}</option>' for k, n in SHOP_NEEDS)
+    return (f'<div class="shop-filters"><div class="sf-tabs" role="group" aria-label="Shop by brand">'
+            f'<button type="button" class="sf" data-f="all" aria-pressed="true">All</button>{brands}</div>'
+            f'<label class="sf-need"><span>Shop by need</span><select id="shop-need"><option value="">Choose</option>{needs}</select></label></div>')
 
 SHOP_JS = """<script>
 (function(){
-  var cards=[].slice.call(document.querySelectorAll('.pd')),groups=[].slice.call(document.querySelectorAll('.shop-group')),
-      chips=[].slice.call(document.querySelectorAll('.sf')),count=document.getElementById('shop-count'),dlg=document.getElementById('pdx');
-  function show(k){
+  var q=function(s,r){return [].slice.call((r||document).querySelectorAll(s))};
+  var shop=document.querySelector('.shop'),cards=q('.pd'),groups=q('.shop-group'),tabs=q('.sf'),need=document.getElementById('shop-need'),
+      count=document.getElementById('shop-count'),dlg=document.getElementById('pdx');
+  // "All" shows one swipe row per brand; picking a brand or a need opens everything that matches as a grid
+  function show(k,jump){
     var n=0;
     cards.forEach(function(c){
       var on=k==='all'||c.getAttribute('data-brand')===k||(' '+c.getAttribute('data-tags')+' ').indexOf(' '+k+' ')>-1;
       c.hidden=!on;if(on)n++;
     });
     groups.forEach(function(g){g.hidden=!g.querySelector('.pd:not([hidden])')});
-    chips.forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-f')===k?'true':'false')});
+    shop.classList.toggle('is-grid',k!=='all');
+    tabs.forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-f')===k?'true':'false')});
+    need.value=q('option',need).some(function(o){return o.value===k})?k:'';
     count.textContent=n+(n===1?' product':' products');
+    if(jump)document.querySelector('.shop-filters').scrollIntoView();
+    rows.forEach(function(r){r.set()});
   }
-  chips.forEach(function(b){b.addEventListener('click',function(){show(b.getAttribute('data-f'))})});
+  tabs.forEach(function(b){b.addEventListener('click',function(){show(b.getAttribute('data-f'))})});
+  q('.sg-all').forEach(function(b){b.addEventListener('click',function(){show(b.getAttribute('data-f'),true)})});
+  need.addEventListener('change',function(){show(need.value||'all')});
+  var rows=groups.map(function(g){
+    var row=g.querySelector('.sg-row'),p=g.querySelector('.sg-prev'),n=g.querySelector('.sg-next');
+    function set(){p.disabled=row.scrollLeft<8;n.disabled=row.scrollLeft+row.clientWidth>row.scrollWidth-8}
+    function go(d){row.scrollBy({left:d*Math.max(260,row.clientWidth*.8),behavior:'smooth'})}
+    p.addEventListener('click',function(){go(-1)});n.addEventListener('click',function(){go(1)});
+    row.addEventListener('scroll',set,{passive:true});window.addEventListener('resize',set);set();
+    return {set:set};
+  });
   function open(c){
     if(!dlg||!dlg.showModal)return;
-    var g=c.parentNode.parentNode.querySelector('h2').textContent,box=dlg.querySelector('.pdx-in');
-    box.innerHTML='<div class="pdx-img"></div><div class="pdx-txt"><p class="eyebrow"></p><h2 id="pdx-name"></h2><p class="pdx-meta"></p><div class="pdx-desc"></div><div class="pdx-price"></div><div class="pdx-buy"></div><p class="pdx-pick">Pick up at the front desk, 751 Dutchess Turnpike, Poughkeepsie. We don&rsquo;t ship. <a class="pdx-ret" href="#returns">Returns</a> within 30 days.</p></div>';
+    var g=c.closest('.shop-group').querySelector('h2').textContent,box=dlg.querySelector('.pdx-in');
+    box.innerHTML='<div class="pdx-img"></div><div class="pdx-txt"><p class="pdx-brand"></p><h2 id="pdx-name"></h2><p class="pdx-meta"></p><div class="pdx-desc"></div><p class="pdx-price"></p><div class="pdx-buy"></div><p class="pdx-pick">Pick up at the front desk, 751 Dutchess Turnpike, Poughkeepsie. We don&rsquo;t ship. <a class="pdx-ret" href="#returns">Returns</a> within 30 days.</p></div>';
     var im=c.querySelector('img').cloneNode();im.removeAttribute('loading');box.querySelector('.pdx-img').appendChild(im);
-    box.querySelector('.eyebrow').textContent=g;
+    box.querySelector('.pdx-brand').textContent=g;
     box.querySelector('h2').textContent=c.querySelector('.pd-name').textContent;
     box.querySelector('.pdx-meta').textContent=c.querySelector('.pd-meta').textContent+' \\u00b7 '+c.querySelector('.pd-for').textContent;
     box.querySelector('.pdx-desc').innerHTML=c.querySelector('.pd-more').innerHTML;
-    box.querySelector('.pdx-price').appendChild(c.querySelector('.pd-price').cloneNode(true));
+    box.querySelector('.pdx-price').textContent=c.querySelector('.pd-amt').textContent;
     box.querySelector('.pdx-buy').appendChild(c.querySelector('.pd-buy').cloneNode(true));
     dlg.showModal();dlg.scrollTop=0;
   }
-  document.querySelectorAll('.pd-open').forEach(function(b){b.addEventListener('click',function(){open(b.closest('.pd'))})});
+  q('.pd-open').forEach(function(b){b.addEventListener('click',function(){open(b.closest('.pd'))})});
   if(dlg){
     dlg.addEventListener('click',function(e){
       // close on the X, on the dark area, on the Returns link, and on Buy (the Boulevard pop-up has to open on top)
@@ -1448,8 +1470,9 @@ SHOP_JS = """<script>
   // links such as /shop/#amika or /shop/#kerasilk-recovery-mask
   var h=location.hash.slice(1);
   if(h){
-    var chip=chips.filter(function(b){return b.getAttribute('data-f')===h})[0],card=cards.filter(function(c){return c.id===h})[0];
-    if(chip)show(h);else if(card)open(card);
+    var card=cards.filter(function(c){return c.id===h})[0];
+    if(tabs.some(function(b){return b.getAttribute('data-f')===h})||q('option',need).some(function(o){return o.value===h}))show(h);
+    else if(card)open(card);
   }
 })();
 </script>"""
@@ -1470,7 +1493,7 @@ PAGES.append(dict(path="shop",nav="Shop",
 </section>
 <section class="shop">
 """+shop_filters()+f"""
-  <div class="shop-bar"><p class="shop-n"><span id="shop-count" role="status">{SHOP_COUNT} products</span> &middot; Pickup only &middot; <a href="#returns">Returns</a></p><p class="card-note">Prices are before sales tax. {html.escape(CARD_NOTICE)}</p></div>
+  <div class="shop-bar"><p class="shop-n"><span id="shop-count" role="status">{SHOP_COUNT} products</span> &middot; Pickup only &middot; <a href="#returns">Returns</a></p><p class="shop-note">Prices include the {CARD_SURCHARGE*100:g}% credit card fee, so debit pays less. Sales tax is added at checkout.</p></div>
 """+shop_groups()+"""
   <div class="shop-ret" id="returns">
     <h2>Returns</h2>
