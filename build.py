@@ -134,8 +134,8 @@ def biz_node():
         "foundingDate":FOUNDED,
         "currenciesAccepted":"USD","paymentAccepted":"Cash, Credit Card, Gift Card",
         "sameAs":SAMEAS,
-        "founder":[{"@type":"Person","name":"Georgia Kyriacou","jobTitle":"Co-Founder of Omorfia Spas and Lead Stylist"},{"@type":"Person","name":"Stavros Kyriacou","jobTitle":"Founder of Kyriacou"}],
-        "employee":[{"@type":"Person","name":"Stavros Kyriacou","jobTitle":"Founder of Kyriacou"}],
+        "founder":[{"@type":"Person","name":"Georgia Kyriacou","jobTitle":"Co-Founder of Omorfia Spas and Lead Stylist"},{"@type":"Person","name":"Stavros Kyriacou","jobTitle":"Founder of Kyriacou Beauty Group"}],
+        "employee":[{"@type":"Person","name":"Stavros Kyriacou","jobTitle":"Founder of Kyriacou Beauty Group"}],
         "slogan":"Where Beauty Meets Relaxation",
         "knowsAbout":["Hair salon","Hair color","Balayage","Hair extensions","Massage therapy",
                       "Facials","Waxing","Manicures and pedicures","Lash extensions",
@@ -1624,7 +1624,7 @@ TEAM_GROUPS = [
  ("mgmt","Management",[
    ("Georgia Kyriacou","Co-Founder of Omorfia Spas and Lead Stylist","georgia.jpg",
     "Georgia founded Omorfia to build the salon she always wanted to work in &mdash; and she still spends her days behind the chair as lead stylist, setting the standard for the whole room."),
-   ("Stavros Kyriacou","Founder of Kyriacou","stavros.jpg",
+   ("Stavros Kyriacou","Founder of Kyriacou Beauty Group","stavros.jpg",
     "Stavros owns Omorfia Spas. He minds the guest experience &mdash; the details you feel but never see."),
  ]),
  ("sty","Stylists",[
