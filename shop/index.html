@@ -1201,11 +1201,10 @@
       </div>
     </div>
     <div class="dd">
-      <a href="https://kyriacoubeauty.com" rel="noopener">Kyriacou <svg class="chev" width="11" height="7" viewBox="0 0 11 7" fill="none" aria-hidden="true"><path d="M1 1l4.5 4.5L10 1" stroke="currentColor" stroke-width="1.4" fill="none"/></svg></a>
+      <a href="/shop/#kyriacou">Kyriacou <svg class="chev" width="11" height="7" viewBox="0 0 11 7" fill="none" aria-hidden="true"><path d="M1 1l4.5 4.5L10 1" stroke="currentColor" stroke-width="1.4" fill="none"/></svg></a>
       <div class="dd-menu">
-        <a href="https://kyriacoucosmetics.com" target="_blank" rel="noopener">Kyriacou Cosmetics</a>
+        <a href="/shop/#kyriacou">Kyriacou Cosmetics</a>
         <a href="https://omomedspa.com" target="_blank" rel="noopener">OMO Med Spa</a>
-        <a href="https://kyriacoubeauty.com" rel="noopener">Kyriacou Beauty Group</a>
       </div>
     </div>
     <a href="/contact/">Location</a>
@@ -1642,12 +1641,15 @@
     var on=tabs.filter(function(b){return b.getAttribute('aria-pressed')==='true'})[0];if(on&&on.getAttribute('data-f')==='all')show('all');
   }).catch(function(){});
   // links such as /shop/#amika or /shop/#kerasilk-recovery-mask
-  var h=location.hash.slice(1);
-  if(h){
+  function fromHash(){
+    var h=location.hash.slice(1);
+    if(!h)return;
     var card=cards.filter(function(c){return c.id===h})[0];
-    if(tabs.some(function(b){return b.getAttribute('data-f')===h})||q('option',need).some(function(o){return o.value===h}))show(h);
+    if(tabs.some(function(b){return b.getAttribute('data-f')===h})||q('option',need).some(function(o){return o.value===h}))show(h,true);
     else if(card)open(card);
   }
+  fromHash();
+  window.addEventListener('hashchange',fromHash);
 })();
 </script><section class="wrap faq"><p class="eyebrow">Questions</p><h2>Good to know</h2><details><summary>Do you ship?</summary><p>Kyriacou Cosmetics sets ship free within the lower 48 states. Everything else is picked up at our front desk, 751 Dutchess Turnpike in Poughkeepsie, open seven days, 9 AM to 8 PM.</p></details>
 <details><summary>Can I buy more than one product at once?</summary><p>Yes. Tap Buy, then Add. Close the checkout, tap Buy on the next product and add that too. Everything stays in one cart until you pay. Kyriacou Cosmetics sets have their own checkout at kyriacoubeauty.com.</p></details>
