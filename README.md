@@ -52,4 +52,5 @@ copy, prices, FAQ answers, hours, phone all live there. Edit → `python3 build.
 - The page shows one price per product: Boulevard's price plus the 3% credit card fee. New York does not allow charging a card customer more than the posted price (Gen. Bus. Law 518).
 - Layout: "All" shows one swipe row per brand. Picking a brand or a need shows the matches as a grid.
 - Repechage is left out on purpose (his ask, Dec 23, 2026).
+- Kyriacou Cosmetics sets (the `kc=` lines) are sold and shipped by the Kyriacou Shopify store. The page reads price and availability from kyriacoubeauty.com on every visit, so sold-out sets turn back to Buy by themselves.
 - Returns text: New York requires online stores to show a refund policy before checkout (Gen. Bus. Law 218-a). Edit it in the shop page body.

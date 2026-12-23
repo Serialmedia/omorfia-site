@@ -229,7 +229,7 @@ def page_schema(p):
                   "offers":{"@type":"AggregateOffer","priceCurrency":"USD","lowPrice":"50","highPrice":"500","offerCount":"5",
                             "availability":"https://schema.org/InStock","url":url,"seller":{"@id":DOMAIN+"/#business"}}})
     if p.get("products"):
-        rows=[(b,it) for _,b,_,items in SHOP for it in items if it["price"] and not it["hold"]]
+        rows=[(b,it) for _,b,_,items in SHOP for it in items if it["price"] and not it["hold"] and not it["kc"]]
         g.append({"@type":"ItemList","@id":url+"#products","name":"Products at Omorfia","numberOfItems":len(rows),
             "itemListElement":[{"@type":"ListItem","position":i+1,"item":{"@type":"Product",
                 "name":html.unescape(f'{b} {it["name"]}'+(" (travel size)" if it["travel"] else "")),"url":f'{url}#{it["slug"]}',
@@ -1248,9 +1248,12 @@ _idea("A full spa day","⁠$370&ndash;⁠$550 &middot; custom gift card","Massag
 # Prices in the list are the Boulevard retail prices (cash/debit). The page shows ONE price (his ask Dec 23) and it is the credit card
 # price: New York (Gen. Bus. Law 518) does not let a card customer pay more than the posted price, and Boulevard adds the 3% at checkout.
 SHOP_BIZ, SHOP_LOC = "549d4738-8602-4141-b4b4-f1b11bb4f2a4", "07df9e76-5ce7-4010-92d2-34fbc5ae7929"
-def _pd(slug, name, size, price, good_for, desc, tags, blvd, use="", img=None, travel=False, hold=False, cat="Retail"):
+def _pd(slug, name, size, price, good_for, desc, tags, blvd, use="", img=None, travel=False, hold=False, cat="Retail", kc=None):
     return dict(slug=slug, name=name, size=size, price=price, good_for=good_for, desc=desc, tags=tags, blvd=blvd,
-                use=use, img=img or slug, travel=travel, hold=hold, cat=cat)
+                use=use, img=img or slug, travel=travel, hold=hold, cat=cat, kc=kc)
+# Kyriacou Cosmetics sets sell and ship from their own Shopify store, not Boulevard. kc = the product's handle there.
+# hold=True means it was sold out there on Dec 23 2026; the page checks the store on every visit and switches Buy / Sold out by itself.
+KC_STORE = "https://kyriacoubeauty.com"
 
 SHOP = [
  ("kerasilk", "Kerasilk", "Vegan salon hair care built around biomimetic silk.", [
@@ -1364,14 +1367,31 @@ SHOP = [
       "A light gel conditioner with menthol for a cool, fresh feel.",
       "","e0ae9f74-2077-4c15-b29b-06d21199c587","Leave on for 1 to 2 minutes, then rinse."),
  ]),
+ ("kyriacou", "Kyriacou Cosmetics", "Three-step skin care sets in a gift box.", [
+  _pd("kyriacou-anti-aging-ritual","The Anti-Aging Ritual","3-piece set","164.00","Fine lines and firmness",
+      "Peptide Anti-Aging Serum, Smoothing Eye Cream and Anti-Age Day Cream, boxed together.","",None,kc="the-anti-aging-ritual"),
+  _pd("kyriacou-deep-moisture-ritual","The Deep Moisture Ritual","3-piece set","148.00","Dry, thirsty skin",
+      "Double Hydration Boost Gel, Brightening Eye Cream and Nourishing Rich Cream, boxed together.","",None,kc="the-deep-moisture-ritual"),
+  _pd("kyriacou-renewal-ritual","The Renewal Ritual","3-piece set","153.00","Rough texture and dullness",
+      "AHA Peeling Concentrate, Peptide Anti-Aging Serum and Double Hydration Boost Gel, boxed together. The AHA step can make skin burn more easily in the sun, so wear sunscreen.","",None,kc="the-renewal-ritual"),
+  _pd("kyriacou-intro-ritual","The Intro Ritual","3-piece set","147.00","New to skin care, or skin that reacts easily",
+      "Oil-to-Milk Cleanser, Double Hydration Boost Gel and Moisturising Day Cream, boxed together.","",None,hold=True,kc="the-intro-ritual"),
+  _pd("kyriacou-glow-ritual","The Glow Ritual","3-piece set","139.00","Dull, tired-looking skin",
+      "Gentle Cleansing Milk, Moisturising Day Cream and Nourishing Facial Oil, boxed together.","",None,hold=True,kc="the-glow-ritual"),
+  _pd("kyriacou-clear-complexion-ritual","The Clear Complexion Ritual","3-piece set","144.00","Uneven tone, oily or combination skin",
+      "Clarifying Gel, Natural Retinol Alternative Oil Serum and Anti-Age Day Cream, boxed together.","",None,hold=True,kc="the-clear-complexion-ritual"),
+ ]),
 ]
 # Returns: NY Gen. Bus. Law 218-a makes online stores show (or link) their refund policy before checkout. The text on the page is
 # what that law already gives a buyer when no policy is posted: 30 days, unused, proof of purchase, refund or credit. Change it if he sets his own.
-SHOP_NEEDS = [("frizz","Frizz"),("color","Color care"),("repair","Dry &amp; damaged"),("volume","Volume"),
+SHOP_NEEDS = [("frizz","Frizz"),("color","Color care"),("repair","Dry &amp; damaged hair"),("volume","Volume"),
               ("curls","Curls"),("styling","Styling"),("travel","Travel size")]
 
 def _shop_buy(brand, it):
     full = html.escape(html.unescape(f'{brand} {it["name"]}') + (", travel size" if it["travel"] else ""), quote=True)
+    if it["kc"]:
+        return (f'<a class="btn btn-primary pd-buy{" is-out" if it["hold"] else ""}" href="{KC_STORE}/products/{it["kc"]}?utm_source=omorfia&amp;utm_medium=shop" '
+                f'target="_blank" rel="noopener" data-kc="{it["kc"]}">{"Sold out" if it["hold"] else "Buy"}<span class="o-sr"> {full}, opens kyriacoubeauty.com</span></a>')
     if it["hold"]:
         return f'<a class="btn btn-outline pd-buy" href="tel:{PHONE_TEL}" aria-label="Call to order {full}">Call to order</a>'
     path = f'/cart/menu/{it["cat"].replace(" ","%20")}/p_{it["blvd"]}'
@@ -1382,6 +1402,7 @@ def _shop_buy(brand, it):
             f'data-fallback="{url}" aria-label="Buy {full}">Buy</a>')
 
 def _shop_price(it):
+    if it["kc"]: return it["price"]   # Kyriacou store price: no card fee there
     return card_price(it["price"])   # Boulevard price + the 3% credit card fee = the most anyone pays before sales tax
 
 def _shop_card(key, brand, it):
@@ -1402,7 +1423,7 @@ def shop_groups():
     out = []
     arrow = '<svg width="18" height="12" viewBox="0 0 18 12" fill="none" aria-hidden="true"><path d="M1 6h15M11.5 1.5L16 6l-4.5 4.5" stroke="currentColor" stroke-width="1.3"/></svg>'
     for key, brand, line, items in SHOP:
-        out.append(f'<div class="shop-group" id="{key}" data-brand="{key}"><div class="sg-head"><h2>{brand}</h2><p class="sg-line">{line}</p>'
+        out.append(f'<div class="shop-group" id="{key}" data-brand="{key}"><div class="sg-head"><h2>{brand}</h2><p class="sg-line">{line} <span>{"Ships free." if items[0]["kc"] else "Pick up at the front desk."}</span></p>'
                    f'<div class="sg-nav"><button type="button" class="sg-all" data-f="{key}">See all {len(items)}</button>'
                    f'<button type="button" class="sg-arr sg-prev" aria-label="Previous {brand} products" disabled>{arrow}</button>'
                    f'<button type="button" class="sg-arr sg-next" aria-label="More {brand} products">{arrow}</button></div></div>\n'
@@ -1410,7 +1431,7 @@ def shop_groups():
     return "\n".join(out)
 
 def shop_filters():
-    brands = "".join(f'<button type="button" class="sf" data-f="{k}" aria-pressed="false">{b}</button>' for k, b, _, _ in SHOP)
+    brands = "".join(f'<button type="button" class="sf" data-f="{k}" aria-pressed="false">{b.replace(" Cosmetics","")}</button>' for k, b, _, _ in SHOP)
     needs = "".join(f'<option value="{k}">{n}</option>' for k, n in SHOP_NEEDS)
     return (f'<div class="shop-filters"><div class="sf-tabs" role="group" aria-label="Shop by brand">'
             f'<button type="button" class="sf" data-f="all" aria-pressed="true">All</button>{brands}</div>'
@@ -1450,7 +1471,7 @@ SHOP_JS = """<script>
   function open(c){
     if(!dlg||!dlg.showModal)return;
     var g=c.closest('.shop-group').querySelector('h2').textContent,box=dlg.querySelector('.pdx-in');
-    box.innerHTML='<div class="pdx-img"></div><div class="pdx-txt"><p class="pdx-brand"></p><h2 id="pdx-name"></h2><p class="pdx-meta"></p><div class="pdx-desc"></div><p class="pdx-price"></p><div class="pdx-buy"></div><p class="pdx-pick">Pick up at the front desk, 751 Dutchess Turnpike, Poughkeepsie. We don&rsquo;t ship. <a class="pdx-ret" href="#returns">Returns</a> within 30 days.</p></div>';
+    box.innerHTML='<div class="pdx-img"></div><div class="pdx-txt"><p class="pdx-brand"></p><h2 id="pdx-name"></h2><p class="pdx-meta"></p><div class="pdx-desc"></div><p class="pdx-price"></p><div class="pdx-buy"></div><p class="pdx-pick">'+(c.querySelector('[data-kc]')?'Sold by Kyriacou Cosmetics on kyriacoubeauty.com. Ships free in the lower 48 states, usually within 2 business days.':'Pick up at the front desk, 751 Dutchess Turnpike, Poughkeepsie. We don&rsquo;t ship this one.')+' <a class="pdx-ret" href="#returns">Returns</a> within 30 days.</p></div>';
     var im=c.querySelector('img').cloneNode();im.removeAttribute('loading');box.querySelector('.pdx-img').appendChild(im);
     box.querySelector('.pdx-brand').textContent=g;
     box.querySelector('h2').textContent=c.querySelector('.pd-name').textContent;
@@ -1467,6 +1488,18 @@ SHOP_JS = """<script>
       if(e.target===dlg||e.target.closest('.pdx-x,.pd-buy,.pdx-ret'))dlg.close();
     });
   }
+  // Kyriacou sets: price and availability come from their own store on every visit; if that fails the page keeps what it was built with
+  var kc=q('.pd [data-kc]');
+  if(kc.length&&window.fetch)fetch('https://kyriacoubeauty.com/collections/sets/products.json?limit=100',{credentials:'omit'}).then(function(r){return r.json()}).then(function(d){
+    kc.forEach(function(a){
+      var p=d.products.filter(function(x){return x.handle===a.getAttribute('data-kc')})[0],v=p&&p.variants[0],c=a.closest('.pd');
+      if(!v){c.parentNode.removeChild(c);cards.splice(cards.indexOf(c),1);return}
+      a.firstChild.nodeValue=v.available?'Buy':'Sold out';a.classList.toggle('is-out',!v.available);
+      c.querySelector('.pd-amt').textContent='$'+v.price;
+      if(!v.available)c.parentNode.appendChild(c);
+    });
+    var on=tabs.filter(function(b){return b.getAttribute('aria-pressed')==='true'})[0];if(on&&on.getAttribute('data-f')==='all')show('all');
+  }).catch(function(){});
   // links such as /shop/#amika or /shop/#kerasilk-recovery-mask
   var h=location.hash.slice(1);
   if(h){
@@ -1480,35 +1513,36 @@ SHOP_JS = """<script>
 SHOP_COUNT = sum(len(items) for _, _, _, items in SHOP)
 PAGES.append(dict(path="shop",nav="Shop",
  title="Shop Kerasilk, Goldwell & amika | Omorfia, Poughkeepsie NY",
- desc="Shop salon hair care at Omorfia in Poughkeepsie, NY: Kerasilk, Goldwell and amika. Pay online and pick up at the front desk, open seven days.",
+ desc="Shop hair and skin care at Omorfia in Poughkeepsie, NY: Kerasilk, Goldwell and amika to pick up, and Kyriacou Cosmetics sets shipped free.",
  hero_preload="/images/about/a14-product-wall.webp", products=True, no_popups=True,
  body="""
 <section class="page-hero shop-hero ph-noslides">
   <div class="shop-hero-txt">
   <p class="eyebrow">Shop</p>
   <h1>From our shelves to yours.</h1>
-  <p class="lead">Buy online and pick up at our front desk in Poughkeepsie, open seven days, 9 AM to 8 PM.</p>
+  <p class="lead">Buy online and pick up at our front desk in Poughkeepsie, open seven days, 9 AM to 8 PM. Kyriacou Cosmetics sets ship to you.</p>
   </div>
   <div class="shop-hero-img"><img src="/images/about/a14-product-wall.webp" alt="The product wall at Omorfia, with Kerasilk, amika and Goldwell on glass shelves" width="1200" height="1500" fetchpriority="high"></div>
 </section>
 <section class="shop">
 """+shop_filters()+f"""
-  <div class="shop-bar"><p class="shop-n"><span id="shop-count" role="status">{SHOP_COUNT} products</span> &middot; Pickup only &middot; <a href="#returns">Returns</a></p><p class="shop-note">Prices include the {CARD_SURCHARGE*100:g}% credit card fee, so debit pays less. Sales tax is added at checkout.</p></div>
+  <div class="shop-bar"><p class="shop-n"><span id="shop-count" role="status">{SHOP_COUNT} products</span> &middot; <a href="#returns">Returns</a></p><p class="shop-note">Kerasilk, Goldwell and amika prices include the {CARD_SURCHARGE*100:g}% credit card fee, so debit pays less. Sales tax is added at checkout.</p></div>
 """+shop_groups()+"""
   <div class="shop-ret" id="returns">
     <h2>Returns</h2>
-    <p>Bring back any unused, undamaged product within 30 days, with your receipt or other proof of purchase. You can choose your money back or store credit. This covers sale items too, and there&rsquo;s no restocking fee. Ask the front desk for a written copy of this policy.</p>
+    <p><strong>Kerasilk, Goldwell and amika:</strong> bring back any unused, undamaged product within 30 days, with your receipt or other proof of purchase. You can choose your money back or store credit. This covers sale items too, and there&rsquo;s no restocking fee. Ask the front desk for a written copy of this policy.</p>
+    <p><strong>Kyriacou Cosmetics:</strong> return a whole, unopened set within 30 days of delivery for a refund of its price. Email <a href="mailto:info@kyriacoubeauty.com">info@kyriacoubeauty.com</a> first for the return address. You pay return shipping. If a set arrives damaged, faulty or wrong, email within 14 days with a photo for a replacement or full refund.</p>
   </div>
-  <p class="shop-legal">Kerasilk, Goldwell and amika are trademarks of their owners.</p>
+  <p class="shop-legal">All product names and trademarks belong to their owners.</p>
 </section>
 <dialog class="pdx" id="pdx" aria-labelledby="pdx-name"><button type="button" class="pdx-x" aria-label="Close">&times;</button><div class="pdx-in"></div></dialog>
 """+SHOP_JS,
- kw="Shop Hair Care in Poughkeepsie, NY",
- faq=[("Do you ship?","Not right now. Online orders are picked up at our front desk, 751 Dutchess Turnpike in Poughkeepsie, open seven days, 9 AM to 8 PM."),
-      ("Can I buy more than one product at once?","Yes. Tap Buy, then Add. Close the checkout, tap Buy on the next product and add that too. Everything stays in one cart until you pay."),
+ kw="Shop Hair &amp; Skin Care in Poughkeepsie, NY",
+ faq=[("Do you ship?","Kyriacou Cosmetics sets ship free within the lower 48 states. Everything else is picked up at our front desk, 751 Dutchess Turnpike in Poughkeepsie, open seven days, 9 AM to 8 PM."),
+      ("Can I buy more than one product at once?","Yes. Tap Buy, then Add. Close the checkout, tap Buy on the next product and add that too. Everything stays in one cart until you pay. Kyriacou Cosmetics sets have their own checkout at kyriacoubeauty.com."),
       ("How do I know it's in stock?","The shelf moves faster than this page. If you want to be sure, call (845) 694-4952 before you buy and we'll check for you."),
-      ("Do members get a better price on products?","Yes, memberships include special member pricing on products. Ask the front desk for your price before you buy online."),
-      ("Can I use an Omorfia gift card?","Yes, gift cards work on products. Bring yours to the front desk."),
+      ("Do members get a better price on products?","Yes, memberships include special member pricing on the products we carry at the spa. Ask the front desk for your price before you buy online."),
+      ("Can I use an Omorfia gift card?","Yes, on anything you pick up here. Bring yours to the front desk. Kyriacou Cosmetics sets are sold on their own site, so Omorfia gift cards don't work there."),
       ("Where can I see the ingredients?","The full list is printed on each package. If you have an allergy or sensitive skin, ask us to check it for you before you buy.")]))
 
 

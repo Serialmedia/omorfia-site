@@ -963,11 +963,14 @@ h1,h2,h3,h4,p,li,dd,dt,blockquote,figcaption{overflow-wrap:break-word}
 .pd{position:relative;flex:0 0 262px;scroll-snap-align:start;scroll-margin-top:90px;display:grid;grid-template-columns:minmax(0,1fr);align-content:start}
 .pd-img{grid-area:1/1;aspect-ratio:9/10;border-radius:20px;background:#f5f0e9;overflow:hidden}
 .pd-img img{display:block;width:100%;height:100%;object-fit:cover;mix-blend-mode:multiply;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+img[src*="/shop/kyriacou-"]{mix-blend-mode:normal!important}   /* already coloured to match the tile, so the white caps stay white */
 .pd:hover .pd-img img{transform:scale(1.045)}
 .pd-img{position:relative}
 .pd-tag{position:absolute;left:12px;top:12px;background:var(--paper);border-radius:999px;font-size:13.5px;line-height:1;padding:8px 13px}
 .pd-buy{position:relative;z-index:2;text-align:center}
 .pd>.pd-buy{grid-area:1/1;align-self:end;justify-self:end;margin:12px;padding:0 20px;min-height:44px;line-height:44px;font-size:15px;letter-spacing:.02em;text-transform:none}
+.pd-buy.is-out{background:var(--paper);color:var(--mist)}
+.pdx .pd-buy.is-out{border:1px solid var(--hair)}
 .pd-name{font-family:var(--disp);font-weight:500;font-size:23px;line-height:1.15;margin:15px 4px 0}
 .pd-open{font:inherit;color:inherit;letter-spacing:inherit;text-align:left;background:none;border:0;padding:0;cursor:pointer}
 .pd-open::after{content:"";position:absolute;inset:0;z-index:1}   /* whole card opens the details; Buy sits above it */
@@ -979,7 +982,9 @@ h1,h2,h3,h4,p,li,dd,dt,blockquote,figcaption{overflow-wrap:break-word}
 .shop.is-grid .sg-nav{display:none}
 .shop-ret{margin:76px var(--sp) 0;padding-top:20px;border-top:1px solid var(--hair);scroll-margin-top:90px}
 .shop-ret h2{margin:0 0 10px;font-size:clamp(26px,3vw,34px)}
-.shop-ret p{max-width:44em;color:rgba(11,11,11,.78)}
+.shop-ret p{max-width:46em;color:rgba(11,11,11,.78)}
+.shop-ret p+p{margin-top:12px}
+.shop-ret strong{font-weight:500}
 .shop-legal{font-size:13px;color:var(--mist);margin:28px var(--sp) 0}
 /* product details */
 .pdx{border:0;padding:0;margin:auto;width:min(900px,calc(100vw - 32px));max-height:calc(100dvh - 32px);background:var(--paper);color:var(--ink);overflow:auto;overscroll-behavior:contain;border-radius:24px}
@@ -1008,11 +1013,13 @@ html:has(.pdx[open]){overflow:hidden}
   .shop-hero-img img{height:auto;aspect-ratio:2/1;max-height:none;object-position:50% 57%}
   .shop-hero-txt{padding:28px 20px 0}
   .shop{padding-top:26px}
-  .sf-tabs{width:100%;justify-content:space-between;gap:12px}
+  .sf-tabs{width:100%;justify-content:space-between;gap:9px}
+  .sf{font-size:clamp(15px,4.5vw,18px)}
   .sf-need{width:100%;justify-content:space-between}
   .sf-need select{flex:0 1 210px}
   .shop-group{padding-top:46px}
-  .sg-head{margin-bottom:18px}
+  .sg-head{margin-bottom:18px;column-gap:12px}
+  .sg-head h2{font-size:clamp(28px,8.2vw,36px)}
   .sg-arr{display:none}
   .sg-all{margin:0;padding:10px 0}
   .sg-nav{align-self:start}
