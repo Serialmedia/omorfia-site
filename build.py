@@ -2932,39 +2932,11 @@ OFFER_POP = f"""
 </script>
 """
 
-# ---------------------------------------------------------------- holiday gift card popup (site-wide, Nov 2026)
-# Replaces OFFER_POP while ACTIVE_POP = "gift". Set ACTIVE_POP = "offer" to bring back the OMORFIA10 sign-up popup.
-ACTIVE_POP = "gift"
 MEMBER_ATTR = (f'href="{html.escape(MEEVO_MEMBER_URL, quote=True)}"' if ONLINE=="meevo"
                else 'href="#book" data-blvd-path="/cart/menu/Other Memberships" data-blvd-type="MEMBERSHIP"')
-GIFT_BLVD_URL = "https://www.joinblvd.com/booking/businesses/549d4738-8602-4141-b4b4-f1b11bb4f2a4/widget#/cart/menu/Gift%20Cards/GIFT_CARD"
-GIFT_POP = f"""
-<div class="gift-pop" id="giftPop" role="dialog" aria-modal="true" aria-label="Holiday gift cards" hidden>
-  <div class="op-backdrop" data-close></div>
-  <div class="gp-card">
-    <button class="gp-x" data-close aria-label="Close">&times;</button>
-    <img class="gp-img" src="/images/gift-a-spa-day.webp" width="1080" height="1350" alt="For the ones you love: gift a spa day for them. Hair, massage, facials, nails and spa days. Buy online, emailed in a minute. Omorfia Salon &amp; Day Spa, Poughkeepsie.">
-    <a class="gp-buy" href="#gift" data-blvd-path="/cart/menu/Gift%20Cards" data-blvd-type="GIFT_CARD" data-fallback="{MEEVO_GIFT_URL if ONLINE=="meevo" else GIFT_BLVD_URL}">Buy now</a>
-  </div>
-</div>
-<script>
-(function(){{
-  var pop=document.getElementById('giftPop');if(!pop)return;
-  if(location.pathname.indexOf('/gift-cards')===0||location.pathname.indexOf('/memberships')===0)return;
-  var KEY='omorfiaGiftPopSeen';
-  try{{if(sessionStorage.getItem(KEY)==='1')return;var t=+localStorage.getItem(KEY)||0;if(Date.now()-t<3*864e5)return;}}catch(e){{}}
-  window.__omGiftPopShow=true;
-  function close(){{pop.hidden=true;document.documentElement.classList.remove('op-lock');try{{sessionStorage.setItem(KEY,'1');localStorage.setItem(KEY,String(Date.now()));}}catch(e){{}}}}
-  var pre=new Image();pre.src='/images/gift-a-spa-day.webp';
-  setTimeout(function(){{pop.hidden=false;document.documentElement.classList.add('op-lock');}},2500);
-  pop.addEventListener('click',function(e){{if(e.target.closest('[data-close]')||e.target.closest('.gp-buy'))close();}});
-  document.addEventListener('keydown',function(e){{if(e.key==='Escape'&&!pop.hidden)close();}});
-}})();
-</script>
-"""
 
 # ---------------------------------------------------------------- All Access membership popup (site-wide, Nov 29 2026)
-# Shows on a page view where the holiday gift popup doesn't (and always as the popup on /memberships/), once every 3 days.
+# Shows once every 3 days, except on /gift-cards/. Shop pages skip pop-ups.
 AA_POP = f"""
 <div class="aa-pop" id="aaPop" role="dialog" aria-modal="true" aria-labelledby="aaTitle" hidden>
   <div class="op-backdrop" data-close></div>
@@ -2992,7 +2964,6 @@ AA_POP = f"""
   var pop=document.getElementById('aaPop');if(!pop)return;
   var path=location.pathname;
   if(path.indexOf('/gift-cards')===0)return;
-  if(window.__omGiftPopShow&&path.indexOf('/memberships')!==0)return;
   var KEY='omorfiaAAPopSeen';
   try{{if(sessionStorage.getItem(KEY)==='1')return;var t=+localStorage.getItem(KEY)||0;if(Date.now()-t<3*864e5)return;}}catch(e){{}}
   function close(){{pop.hidden=true;document.documentElement.classList.remove('op-lock');try{{sessionStorage.setItem(KEY,'1');localStorage.setItem(KEY,String(Date.now()));}}catch(e){{}}}}
@@ -3131,7 +3102,7 @@ def render(p):
     # package Buy buttons: with ONLINE="meevo" a plain link to Meevo eGift (no script, cache or pop-up can stop it); with "blvd" the Boulevard package pop-up
     doc=re.sub(r'__PKG_(p_[0-9a-f-]+)__', lambda m: ('href="'+MEEVO_GIFT_URL.replace("&","&amp;")+'"') if ONLINE=="meevo"
                else f'href="#book" data-blvd-path="/cart/menu/Packages/{m.group(1)}" data-blvd-type="PACKAGE"', doc)
-    pops="" if p.get("no_popups") else (GIFT_POP+AA_POP if ACTIVE_POP=="gift" else OFFER_POP.replace("{book}",BOOK_URL))   # shop: don't interrupt a purchase
+    pops="" if p.get("no_popups") else AA_POP   # shop: don't interrupt a purchase
     doc=doc.replace("</body>", pops+BLVD_JS.replace("__MEEVO__",MEEVO_BOOK_URL.replace("'","%27")).replace("__MEEVO_GIFT__",MEEVO_GIFT_URL.replace("'","%27")).replace("__MEEVO_MEMBER__",MEEVO_MEMBER_URL.replace("'","%27")).replace("__ONLINE__",ONLINE).replace("__BOOK__",BOOK_ONLINE)+"</body>")
     doc=add_member_buttons(doc)
     if p["path"]=="packages":
