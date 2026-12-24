@@ -401,29 +401,6 @@
   <p class="foot-legal">&copy; 2026 Omorfia Spas LLC &middot; Poughkeepsie, NY &middot; <a href="/privacy-policy/">Privacy Policy</a> &middot; <a href="/terms/">Terms &amp; Conditions</a></p>
 </footer>
 
-<div class="gift-pop" id="giftPop" role="dialog" aria-modal="true" aria-label="Holiday gift cards" hidden>
-  <div class="op-backdrop" data-close></div>
-  <div class="gp-card">
-    <button class="gp-x" data-close aria-label="Close">&times;</button>
-    <img class="gp-img" src="/images/gift-a-spa-day.webp" width="1080" height="1350" alt="For the ones you love: gift a spa day for them. Hair, massage, facials, nails and spa days. Buy online, emailed in a minute. Omorfia Salon &amp; Day Spa, Poughkeepsie.">
-    <a class="gp-buy" href="#gift" data-blvd-path="/cart/menu/Gift%20Cards" data-blvd-type="GIFT_CARD" data-fallback="https://www.joinblvd.com/booking/businesses/549d4738-8602-4141-b4b4-f1b11bb4f2a4/widget#/cart/menu/Gift%20Cards/GIFT_CARD">Buy now</a>
-  </div>
-</div>
-<script>
-(function(){
-  var pop=document.getElementById('giftPop');if(!pop)return;
-  if(location.pathname.indexOf('/gift-cards')===0||location.pathname.indexOf('/memberships')===0)return;
-  var KEY='omorfiaGiftPopSeen';
-  try{if(sessionStorage.getItem(KEY)==='1')return;var t=+localStorage.getItem(KEY)||0;if(Date.now()-t<3*864e5)return;}catch(e){}
-  window.__omGiftPopShow=true;
-  function close(){pop.hidden=true;document.documentElement.classList.remove('op-lock');try{sessionStorage.setItem(KEY,'1');localStorage.setItem(KEY,String(Date.now()));}catch(e){}}
-  var pre=new Image();pre.src='/images/gift-a-spa-day.webp';
-  setTimeout(function(){pop.hidden=false;document.documentElement.classList.add('op-lock');},2500);
-  pop.addEventListener('click',function(e){if(e.target.closest('[data-close]')||e.target.closest('.gp-buy'))close();});
-  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!pop.hidden)close();});
-})();
-</script>
-
 <div class="aa-pop" id="aaPop" role="dialog" aria-modal="true" aria-labelledby="aaTitle" hidden>
   <div class="op-backdrop" data-close></div>
   <div class="aa-card">
@@ -450,7 +427,6 @@
   var pop=document.getElementById('aaPop');if(!pop)return;
   var path=location.pathname;
   if(path.indexOf('/gift-cards')===0)return;
-  if(window.__omGiftPopShow&&path.indexOf('/memberships')!==0)return;
   var KEY='omorfiaAAPopSeen';
   try{if(sessionStorage.getItem(KEY)==='1')return;var t=+localStorage.getItem(KEY)||0;if(Date.now()-t<3*864e5)return;}catch(e){}
   function close(){pop.hidden=true;document.documentElement.classList.remove('op-lock');try{sessionStorage.setItem(KEY,'1');localStorage.setItem(KEY,String(Date.now()));}catch(e){}}
