@@ -1371,20 +1371,6 @@ SHOP = [
       "A light gel conditioner with menthol for a cool, fresh feel.",
       "","e0ae9f74-2077-4c15-b29b-06d21199c587","Leave on for 1 to 2 minutes, then rinse."),
  ]),
- ("kyriacou", "Kyriacou", "Three-step skin care sets in a gift box.", [
-  _pd("kyriacou-anti-aging-ritual","The Anti-Aging Ritual","3-piece set","164.00","Fine lines and firmness",
-      "Peptide Anti-Aging Serum, Smoothing Eye Cream and Anti-Age Day Cream, boxed together.","",None,kc="the-anti-aging-ritual"),
-  _pd("kyriacou-deep-moisture-ritual","The Deep Moisture Ritual","3-piece set","148.00","Dry, thirsty skin",
-      "Double Hydration Boost Gel, Brightening Eye Cream and Nourishing Rich Cream, boxed together.","",None,kc="the-deep-moisture-ritual"),
-  _pd("kyriacou-renewal-ritual","The Renewal Ritual","3-piece set","153.00","Rough texture and dullness",
-      "AHA Peeling Concentrate, Peptide Anti-Aging Serum and Double Hydration Boost Gel, boxed together. The AHA step can make skin burn more easily in the sun, so wear sunscreen.","",None,kc="the-renewal-ritual"),
-  _pd("kyriacou-intro-ritual","The Intro Ritual","3-piece set","147.00","New to skin care, or skin that reacts easily",
-      "Oil-to-Milk Cleanser, Double Hydration Boost Gel and Moisturising Day Cream, boxed together.","",None,hold=True,kc="the-intro-ritual"),
-  _pd("kyriacou-glow-ritual","The Glow Ritual","3-piece set","139.00","Dull, tired-looking skin",
-      "Gentle Cleansing Milk, Moisturising Day Cream and Nourishing Facial Oil, boxed together.","",None,hold=True,kc="the-glow-ritual"),
-  _pd("kyriacou-clear-complexion-ritual","The Clear Complexion Ritual","3-piece set","144.00","Uneven tone, oily or combination skin",
-      "Clarifying Gel, Natural Retinol Alternative Oil Serum and Anti-Age Day Cream, boxed together.","",None,hold=True,kc="the-clear-complexion-ritual"),
- ]),
 ]
 # Returns: NY Gen. Bus. Law 218-a makes online stores show (or link) their refund policy before checkout. The text on the page is
 # what that law already gives a buyer when no policy is posted: 30 days, unused, proof of purchase, refund or credit. Change it if he sets his own.
@@ -1558,7 +1544,7 @@ SHOP_JS = """<script>
 SHOP_COUNT = sum(len(items) for _, _, _, items in SHOP)
 PAGES.append(dict(path="shop",nav="Shop",
  title="Shop Kerasilk, Goldwell & amika | Omorfia, Poughkeepsie NY",
- desc="Shop hair and skin care at Omorfia in Poughkeepsie, NY: Kerasilk, Goldwell, amika and Kyriacou, shipped to you.",
+ desc="Shop hair and skin care at Omorfia in Poughkeepsie, NY: Kerasilk, Goldwell and amika, shipped to you.",
  hero_preload="/images/about/a14-product-wall.webp", products=True, no_popups=True,
  body="""
 <section class="page-hero shop-hero ph-noslides">
@@ -1576,7 +1562,6 @@ PAGES.append(dict(path="shop",nav="Shop",
   <div class="shop-ret" id="returns">
     <h2>Returns</h2>
     <p><strong>Kerasilk, Goldwell and amika:</strong> bring or mail back any unused, undamaged product within 30 days, with your receipt or other proof of purchase. You can choose your money back or store credit. This covers sale items too, and there&rsquo;s no restocking fee. Call <a href="tel:8456944952">(845) 694-4952</a> for the return address or a written copy of this policy.</p>
-    <p><strong>Kyriacou:</strong> return a whole, unopened set within 30 days of delivery for a refund of its price. Email <a href="mailto:info@kyriacoubeauty.com">info@kyriacoubeauty.com</a> first for the return address. You pay return shipping. If a set arrives damaged, faulty or wrong, email within 14 days with a photo for a replacement or full refund.</p>
   </div>
   <p class="shop-legal">All product names and trademarks belong to their owners.</p>
 </section>
@@ -1604,11 +1589,11 @@ PAGES.append(dict(path="shop",nav="Shop",
 <iframe name="ship-frame" id="ship-frame" class="op-honey" title="Form response" aria-hidden="true" tabindex="-1"></iframe>
 """+SHOP_JS,
  kw="Shop Hair &amp; Skin Care in Poughkeepsie, NY",
- faq=[("Do you ship?","Yes, every online order is shipped. Kyriacou sets ship free within the lower 48 states."),
-      ("Can I buy more than one product at once?","Yes. Tap Buy, then Add. Close the checkout, tap Buy on the next product and add that too. Everything stays in one cart until you pay. Kyriacou sets have their own checkout."),
+ faq=[("Do you ship?","Yes, every online order is shipped."),
+      ("Can I buy more than one product at once?","Yes. Tap Buy, then Add. Close the checkout, tap Buy on the next product and add that too. Everything stays in one cart until you pay."),
       ("How do I know it's in stock?","The shelf moves faster than this page. If you want to be sure, call (845) 694-4952 before you buy and we'll check for you."),
       ("Do members get a better price on products?","Yes, memberships include special member pricing on the products we carry at the spa. Ask the front desk for your price before you buy online."),
-      ("Can I use an Omorfia gift card?","Yes, in person. Bring yours to the front desk and use it on any product we carry at the spa. Kyriacou sets are sold on their own site, so Omorfia gift cards don't work there."),
+      ("Can I use an Omorfia gift card?","Yes, in person. Bring yours to the front desk and use it on any product we carry at the spa."),
       ("Where can I see the ingredients?","The full list is printed on each package. If you have an allergy or sensitive skin, ask us to check it for you before you buy.")]))
 
 
