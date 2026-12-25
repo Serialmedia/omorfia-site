@@ -1066,7 +1066,7 @@ html:has(.pdx[open]){overflow:hidden}
 .founding-fine{font-size:13px;opacity:.75;margin:16px 0 0}
 .fx-list{list-style:none;padding:0;margin:0 auto 22px;max-width:560px;text-align:left}
 .fx-list li{display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:9px 0;border-bottom:1px solid rgba(192,162,100,.35)}
-.fx-was{color:#9a8f80;text-decoration:line-through;text-decoration-color:#b3261e;text-decoration-thickness:2px;font-size:14px}
+.fx-was{color:#5f574c;text-decoration:line-through;text-decoration-color:#b3261e;text-decoration-thickness:2px;font-size:14px}
 .fx-now{font-weight:600;text-align:right}
 .fx-now::before{content:"\2713\00a0";color:#8a6d2f}
 .fx-head{font-size:12px;letter-spacing:.08em;text-transform:uppercase;margin:14px 0 4px;opacity:.8}
