@@ -1921,6 +1921,23 @@ AA_CARD = """
     </div>
   </div>
 """
+# Founding 50 offer (DRAFT Dec 25 2026, not live). Founders: month to month, no fees, 10% off other services.
+# Members who join after the 50: 3-month minimum, $100 cancellation fee, full price on other services.
+FOUNDING_LEFT = 13       # spots left out of 50: 50 minus active members (Boulevard Client memberships report, Dec 25 2026: 37 people on 41 memberships). Update as members join.
+FOUNDING_ENDS = "January 31, 2027"
+FOUNDING_ROWS = [("3-month commitment","Month to month, no commitment"),("$100 cancellation fee","No fees, cancel anytime"),("Full price on other services","10% off every other service &amp; retail")]
+FOUNDING_LIST = "".join(f'<li><s class="fx-was">{a}</s><span class="fx-now">{b}</span></li>' for a,b in FOUNDING_ROWS)
+FOUNDING_BAND = f"""
+  <div class="founding" id="founding">
+    <p class="aa-new">New Year founding offer</p>
+    <h2 class="founding-title">Be one of our first 50 founding members</h2>
+    <p class="founding-lead">Our first 50 members skip the commitment, the fees and the full prices, for as long as they stay.</p>
+    <p class="founding-count"><strong>{FOUNDING_LEFT}</strong> of 50 founding spots left &middot; Ends {FOUNDING_ENDS} or when full</p>
+    <ul class="fx-list">{FOUNDING_LIST}</ul>
+    <a class="btn aa-f-btn" href="#book" data-blvd-path="/cart/menu/Other Memberships" data-blvd-type="MEMBERSHIP">Claim a founding spot</a>
+    <p class="founding-fine">Open to every membership below. Our current members already hold founding spots. Members who join after the first 50 get the crossed-out terms. Cancelling ends founding terms.</p>
+  </div>
+"""
 MEM_VIDEO_BLVD = dict(video=dict(name="How to join the Omorfia Member Club",
   desc="A narrated walkthrough of joining an Omorfia Salon & Day Spa membership online: open the memberships page, pick a club, tap Join and Add, then check out. Month to month, no contract.",
   src="/images/video/membership-how-to-blvd.mp4", poster="/images/video/membership-how-to-blvd.jpg", date="2026-10-16", dur="PT52S"),
@@ -1945,7 +1962,7 @@ PAGES.append(dict(path="memberships",nav="Memberships",service="Spa Memberships"
   <p class="mem-thanks" id="memThanks" hidden>Thank you &mdash; your request is in. Stavros will be in touch shortly to set up your membership.</p>
 </section>
 <section class="wrap club-wrap">
-"""+AA_CARD+"""  <div class="club-head"><p class="eyebrow">Spa</p><h2>Poughkeepsie Spa Club</h2></div>
+"""+FOUNDING_BAND+AA_CARD+"""  <div class="club-head"><p class="eyebrow">Spa</p><h2>Poughkeepsie Spa Club</h2></div>
   <div class="club-grid club-grid-4">
     <div class="club">
       <p class="eyebrow">Massage Club</p>
@@ -2942,19 +2959,16 @@ AA_POP = f"""
   <div class="op-backdrop" data-close></div>
   <div class="aa-card">
     <button class="gp-x aa-x" data-close aria-label="Close">&times;</button>
-    <p class="aa-new">Brand new</p>
-    <h2 class="aa-title" id="aaTitle">All Access Membership</h2>
-    <p class="aa-price"><span>$298</span> a month</p>
-    <p class="aa-lead">Every month includes</p>
-    <ul class="aa-list">
-      <li>Haircut or Blowout</li>
-      <li>60 Min Massage</li>
-      <li>European Facial</li>
-      <li>Mani + Pedi</li>
-      <li>Brow Wax</li>
+    <p class="aa-new">Founding offer &middot; {FOUNDING_LEFT} of 50 spots left</p>
+    <h2 class="aa-title" id="aaTitle">Become a founding member</h2>
+    <ul class="fp-plans">
+      <li><span class="fp-n">All Access</span><span class="fp-d">Hair, massage, facial, mani, pedi &amp; brow wax</span><span class="fp-p">$298<small>/mo</small></span></li>
+      <li><span class="fp-n">Massage Club</span><span class="fp-d">A 60-minute massage every month</span><span class="fp-p">$100<small>/mo</small></span></li>
+      <li><span class="fp-n">Facial Club</span><span class="fp-d">A European facial every month</span><span class="fp-p">$100<small>/mo</small></span></li>
     </ul>
-    <p class="aa-plus">+ 10% off all other services and retail, including med spa services</p>
-    <p class="aa-terms">Month to month, no contract &middot; No commitments &middot; No startup fees &middot; Cancel anytime</p>
+    <p class="fx-head">Founding members get</p>
+    <ul class="fx-list fx-pop">{FOUNDING_LIST}</ul>
+    <p class="aa-terms">First 50 members only &middot; Ends {FOUNDING_ENDS}</p>
     <a class="gp-buy aa-buy" {MEMBER_ATTR}>Start Membership</a>
     <button class="aa-later" type="button" data-close>Not now</button>
   </div>

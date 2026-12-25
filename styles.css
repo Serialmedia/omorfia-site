@@ -1056,3 +1056,25 @@ html:has(.pdx[open]){overflow:hidden}
   .shp h2{font-size:30px}
 }
 @media(prefers-reduced-motion:reduce){.pd:hover .pd-img img{transform:none}}
+
+/* Founding 50 offer (draft Dec 25 2026) */
+.founding{margin:0 0 28px;padding:34px 40px;border:1px solid #C0A264;border-radius:4px;text-align:center;background:#faf7f0}
+.founding-title{font-family:var(--disp);font-weight:500;font-size:32px;line-height:1.15;margin:0 0 12px}
+.founding-lead{font-size:17px;margin:0 auto 12px;max-width:560px}
+.founding-count{font-size:14px;letter-spacing:.04em;text-transform:uppercase;margin:0 0 20px}
+.founding-count strong{font-size:20px;color:#8a6d2f}
+.founding-fine{font-size:13px;opacity:.75;margin:16px 0 0}
+.fx-list{list-style:none;padding:0;margin:0 auto 22px;max-width:560px;text-align:left}
+.fx-list li{display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:9px 0;border-bottom:1px solid rgba(192,162,100,.35)}
+.fx-was{color:#9a8f80;text-decoration:line-through;text-decoration-color:#b3261e;text-decoration-thickness:2px;font-size:14px}
+.fx-now{font-weight:600;text-align:right}
+.fx-now::before{content:"\2713\00a0";color:#8a6d2f}
+.fx-head{font-size:12px;letter-spacing:.08em;text-transform:uppercase;margin:14px 0 4px;opacity:.8}
+.fx-pop{margin:0 0 12px;font-size:14px}
+.fx-pop li{padding:6px 0}
+.fx-pop .fx-was{font-size:13px}
+@media(max-width:700px){.founding{padding:26px 18px}.founding-title{font-size:26px}.fx-list li{flex-direction:column;gap:2px}.fx-now{text-align:left}}
+.fp-plans{list-style:none;padding:0;margin:6px 0 4px;text-align:left}
+.fp-plans li{display:grid;grid-template-columns:1fr auto;column-gap:12px;padding:8px 0;border-bottom:1px solid rgba(192,162,100,.35)}
+.fp-n{font-weight:600}.fp-d{grid-column:1;font-size:13px;opacity:.75}
+.fp-p{grid-column:2;grid-row:1/span 2;align-self:center;font-family:var(--disp);font-size:22px}.fp-p small{font-size:12px;opacity:.7}
