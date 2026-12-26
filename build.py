@@ -1248,9 +1248,22 @@ _idea("A full spa day","⁠$370&ndash;⁠$550 &middot; custom gift card","Massag
 # Prices in the list are the Boulevard retail prices (cash/debit). The page shows ONE price (his ask Dec 23) and it is the credit card
 # price: New York (Gen. Bus. Law 518) does not let a card customer pay more than the posted price, and Boulevard adds the 3% at checkout.
 # Every online order ships (his ask Dec 23 2026). Boulevard's product checkout has no address box and no shipping charge, so the first Buy
-# of a visit opens the "Where should we ship it?" form; it emails the address to SHIP_EMAIL through FormSubmit (same as the quiz), then
-# Boulevard opens. Kyriacou sets skip it: their own store takes the address.
-SHIP_EMAIL = "stavros@kyriacoubeauty.com"
+# of a visit opens the "Where should we ship it?" form; it saves the address with SEND_JS, and only then does Boulevard open.
+# Kyriacou sets skip it: their own store takes the address.
+# The shop's shipping form, the membership form and the quiz all go to api/form.js, which files each one in its own Google Form in
+# Stavros's account; those email him and fill the "Omorfia website forms" spreadsheet (his ask Dec 25 2026, FormSubmit kept going down).
+SEND_JS = """// files a form with the spa (api/form.js). Resolves only once it is saved; a failed try gets one more
+  function sendForm(kind,form){
+    var data={form:kind};
+    [].forEach.call(form.elements,function(f){if(f.name)data[f.name]=f.value});
+    function go(left){
+      var stop=window.AbortController&&new AbortController(),late=setTimeout(function(){if(stop)stop.abort()},15000);
+      return fetch('/api/form/',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),keepalive:true,signal:stop?stop.signal:undefined})
+        .then(function(r){clearTimeout(late);if(!r.ok)throw r.status},function(){clearTimeout(late);throw 0})
+        .catch(function(why){if(left&&!(why>=400&&why<500))return go(left-1);throw why});
+    }
+    return go(1);
+  }"""
 SHOP_BIZ, SHOP_LOC = "549d4738-8602-4141-b4b4-f1b11bb4f2a4", "07df9e76-5ce7-4010-92d2-34fbc5ae7929"
 def _pd(slug, name, size, price, good_for, desc, tags, blvd, use="", img=None, travel=False, hold=False, cat="Retail", kc=None):
     return dict(slug=slug, name=name, size=size, price=price, good_for=good_for, desc=desc, tags=tags, blvd=blvd,
@@ -1478,15 +1491,17 @@ SHOP_JS = """<script>
       if(e.target===dlg||e.target.closest('.pdx-x,.pd-buy,.pdx-ret'))dlg.close();
     });
   }
-  // Boulevard's checkout takes no shipping address: the first Buy of a visit asks for it here, emails it to the spa, then opens Boulevard
+  """+SEND_JS+"""
+  // Boulevard's checkout takes no shipping address: the first Buy of a visit asks for it here, saves it with the spa, then opens Boulevard
   var sd=document.getElementById('ship'),sf=document.getElementById('ship-f'),to=document.getElementById('shop-to'),ship=null,next=null,
       F=['Name','Street','Apt','City','State','ZIP','Email'];
-  try{ship=JSON.parse(sessionStorage.getItem('omorfiaShip'))}catch(e){}
+  try{ship=JSON.parse(sessionStorage.getItem('omorfiaShipTo'))}catch(e){}
   function paint(){to.hidden=!ship;if(ship)to.querySelector('span').textContent='Shipping to '+ship.Street+', '+ship.City+'.'}
   function ask(buy){
     next=buy;
     if(ship)F.forEach(function(k){sf.elements[k].value=ship[k]||''});
     sf.querySelector('[type=submit]').textContent=buy?'Continue to checkout':'Save address';
+    sf.querySelector('.form-err').hidden=true;
     if(dlg&&dlg.open)dlg.close();
     sd.showModal();sd.scrollTop=0;
   }
@@ -1499,21 +1514,20 @@ SHOP_JS = """<script>
     },true);
     to.querySelector('button').addEventListener('click',function(){ask(null)});
     sd.addEventListener('click',function(e){if(e.target===sd||e.target.closest('.pdx-x'))sd.close()});
-    sf.addEventListener('submit',function(){
-      // the browser posts the form to the hidden frame by itself; this only fills the last fields and moves on to Boulevard
-      ship={};F.forEach(function(k){ship[k]=sf.elements[k].value.trim()});
-      try{sessionStorage.setItem('omorfiaShip',JSON.stringify(ship))}catch(e){}
-      var b=next,fr=document.getElementById('ship-frame'),gone=false;next=null;
-      sf.elements['_subject'].value='Shipping address: '+ship.Name;
+    sf.addEventListener('submit',function(e){
+      // Boulevard opens only once the address is saved: after that there is no other way to get it
+      e.preventDefault();
+      var b=next,addr={},btn=sf.querySelector('[type=submit]'),label=btn.textContent,err=sf.querySelector('.form-err');
+      F.forEach(function(k){sf.elements[k].value=addr[k]=sf.elements[k].value.trim()});
+      if(!sf.reportValidity())return;
       sf.elements['First item'].value=b?b.getAttribute('aria-label').replace(/^Buy /,''):'Address change';
-      sf.elements['Submitted'].value=new Date().toLocaleString('en-US');
-      paint();
-      function go(){if(gone)return;gone=true;if(b)b.click()}
-      setTimeout(function(){
-        sd.close();
-        if(window.blvd&&blvd.openBookingWidget)go();
-        else{fr.addEventListener('load',go);setTimeout(go,3000)}   // no pop-up: Boulevard opens as a page, so let the email go out first
-      },0);
+      err.hidden=true;btn.disabled=true;btn.textContent='Saving\\u2026';
+      function ready(){btn.disabled=false;btn.textContent=label}
+      sendForm('shipping',sf).then(function(){
+        ready();ship=addr;paint();
+        try{sessionStorage.setItem('omorfiaShipTo',JSON.stringify(addr))}catch(e){}
+        if(sd.open){sd.close();if(b)b.click()}   // closed while it was saving: they changed their mind
+      },function(){ready();err.hidden=false;err.scrollIntoView({block:'nearest'})});
     });
   }
   // Kyriacou sets: price and availability come from their own store on every visit; if that fails the page keeps what it was built with
@@ -1567,13 +1581,9 @@ PAGES.append(dict(path="shop",nav="Shop",
 </section>
 <dialog class="pdx" id="pdx" aria-labelledby="pdx-name"><button type="button" class="pdx-x" aria-label="Close">&times;</button><div class="pdx-in"></div></dialog>
 <dialog class="pdx shp" id="ship" aria-labelledby="ship-h"><button type="button" class="pdx-x" aria-label="Close">&times;</button>
-  <form id="ship-f" action="https://formsubmit.co/"""+SHIP_EMAIL+"""" method="POST" target="ship-frame">
+  <form id="ship-f" action="/api/form/" method="POST">
     <h2 id="ship-h" tabindex="-1" autofocus>Where should we ship it?</h2>
     <p>You&rsquo;ll pay next. Use the same email there.</p>
-    <input type="hidden" name="_subject" value="Shipping address">
-    <input type="hidden" name="_template" value="table">
-    <input type="hidden" name="_captcha" value="false">
-    <input type="text" name="_honey" class="op-honey" tabindex="-1" autocomplete="off" aria-hidden="true">
     <label class="w">Full name<input name="Name" type="text" autocomplete="shipping name" required></label>
     <label class="w">Street address<input name="Street" type="text" autocomplete="shipping address-line1" required></label>
     <label class="w">Apt or suite (optional)<input name="Apt" type="text" autocomplete="shipping address-line2"></label>
@@ -1582,11 +1592,9 @@ PAGES.append(dict(path="shop",nav="Shop",
     <label>ZIP<input name="ZIP" type="text" autocomplete="shipping postal-code" inputmode="numeric" pattern="[0-9]{5}(-[0-9]{4})?" title="5-digit ZIP code" required></label>
     <label class="w">Email<input name="Email" type="email" autocomplete="email" required></label>
     <input type="hidden" name="First item">
-    <input type="hidden" name="Submitted">
-    <input type="hidden" name="Before you ship" value="Check that the order shows as paid in Boulevard">
+    <p class="form-err" role="alert" hidden>We couldn&rsquo;t save your address. Check your connection and try again, or call <a href="tel:"""+PHONE_TEL+"""">"""+PHONE+"""</a>.</p>
     <button class="btn btn-primary" type="submit">Continue to checkout</button>
   </form></dialog>
-<iframe name="ship-frame" id="ship-frame" class="op-honey" title="Form response" aria-hidden="true" tabindex="-1"></iframe>
 """+SHOP_JS,
  kw="Shop Hair &amp; Skin Care in Poughkeepsie, NY",
  faq=[("Do you ship?","Yes, every online order is shipped."),
@@ -2028,11 +2036,7 @@ PAGES.append(dict(path="memberships",nav="Memberships",service="Spa Memberships"
       <p class="eyebrow">Omorfia Member Club</p>
       <h3>Become a Member</h3>
       <p class="tm-bio">Tell us who you are and which club you want. We&rsquo;ll reach out to finish setup &mdash; no contract, no startup fee.</p>
-      <form class="join-form" action="https://formsubmit.co/stavros@kyriacoubeauty.com" method="POST">
-        <input type="hidden" name="_subject" value="New Omorfia Member Club signup">
-        <input type="hidden" name="_template" value="table">
-        <input type="hidden" name="_captcha" value="false">
-        <input type="hidden" name="_next" value="{next_url}">
+      <form class="join-form" action="/api/form/" method="POST">
         <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off">
         <label>Full name<input type="text" name="Full Name" required autocomplete="name"></label>
         <label>Phone number<input type="tel" name="Phone" required autocomplete="tel"></label>
@@ -2057,6 +2061,7 @@ PAGES.append(dict(path="memberships",nav="Memberships",service="Spa Memberships"
             <option value="Not sure yet — help me choose" data-club="unsure">Not sure yet &mdash; help me choose</option>
           </select>
         </label>
+        <p class="form-err" role="alert" hidden>That didn&rsquo;t go through. Check your connection and try again, or call <a href="tel:"""+PHONE_TEL+"""">"""+PHONE+"""</a>.</p>
         <button type="submit" class="btn btn-primary">Send My Request</button>
         <p class="join-note">Month to month. No startup fee, no cancellation fee, no contract. Applicable with participating service providers only.</p>
       </form>
@@ -2072,9 +2077,18 @@ PAGES.append(dict(path="memberships",nav="Memberships",service="Spa Memberships"
     var opt=sel.querySelector('option[data-club="'+b.getAttribute('data-club')+'"]');
     if(opt){sel.value=opt.value;}
   });
+  """+SEND_JS+"""
+  var jf=document.querySelector('.join-form');
+  jf.addEventListener('submit',function(e){
+    e.preventDefault();
+    var btn=jf.querySelector('[type=submit]'),label=btn.textContent,err=jf.querySelector('.form-err');
+    err.hidden=true;btn.disabled=true;btn.textContent='Sending\u2026';
+    function ready(){btn.disabled=false;btn.textContent=label}
+    sendForm('membership',jf).then(function(){ready();jf.reset();window.location.href='/memberships/?joined=1'},function(){ready();err.hidden=false});
+  });
 })();
 </script>
-""".replace("{next_url}",DOMAIN+"/memberships/?joined=1")+MODAL_JS+faq_html([("Is there a contract or startup fee?","No. Omorfia memberships are month to month with no startup fee, no cancellation fee and no contract."),
+"""+MODAL_JS+faq_html([("Is there a contract or startup fee?","No. Omorfia memberships are month to month with no startup fee, no cancellation fee and no contract."),
       ("How do I cancel?","Call Stavros directly at (845) 694-4952 and it&rsquo;s done &mdash; no questions asked."),
       ("What else do members get?","Beyond the monthly service, every club includes an unlimited 10% off all other salon and spa services and special member pricing on products."),
       ("Does the membership work with every provider?","Memberships are applicable with participating service providers &mdash; ask the front desk when you book.")]),faq_done=True))
@@ -2082,8 +2096,7 @@ PAGES.append(dict(path="memberships",nav="Memberships",service="Spa Memberships"
 # ---------------------------------------------------------------- service-finder quiz (Nov 2026)
 # /quiz/ — three taps, then first name + phone (+ optional email) unlock a personal match:
 # the first service to book (10% off with OMORFIA10) and the Member Club that fits.
-# Each finished quiz is emailed to QUIZ_EMAIL through FormSubmit, same as the other site forms.
-QUIZ_EMAIL = "stavros@kyriacoubeauty.com"
+# Each finished quiz is filed through SEND_JS (see the shop). The visitor gets their match either way.
 QUIZ_BODY = """
 <section class="page-hero quiz-hero">
   <p class="eyebrow">30-second quiz</p>
@@ -2138,18 +2151,13 @@ QUIZ_BODY = """
     <p class="qz-n">Your match is ready</p>
     <h2>Where should we send it?</h2>
     <p class="qz-sub">We&rsquo;ll text your match and your 10% off code so you have it when you book.</p>
-    <iframe name="qzFrame" id="qzFrame" class="op-honey" title="Form response" aria-hidden="true" tabindex="-1"></iframe>
-    <form class="qz-form" id="qzForm" action="https://formsubmit.co/QUIZ_EMAIL" method="POST" target="qzFrame" novalidate>
-      <input type="hidden" name="_subject" value="New quiz lead">
-      <input type="hidden" name="_template" value="table">
-      <input type="hidden" name="_captcha" value="false">
+    <form class="qz-form" id="qzForm" action="/api/form/" method="POST" novalidate>
       <input type="text" name="_honey" class="op-honey" tabindex="-1" autocomplete="off" aria-hidden="true">
       <input type="hidden" name="First service">
       <input type="hidden" name="Goal">
       <input type="hidden" name="How often">
       <input type="hidden" name="Recommended service">
       <input type="hidden" name="Recommended membership">
-      <input type="hidden" name="Submitted">
       <label>First name<input name="First name" type="text" autocomplete="given-name" required></label>
       <label>Phone<input name="Phone" type="tel" autocomplete="tel" inputmode="tel" required></label>
       <label>Email <span class="qz-opt">(optional)</span><input name="Email" type="email" autocomplete="email"></label>
@@ -2254,24 +2262,24 @@ QUIZ_BODY = """
   });
   var form=document.getElementById('qzForm'),btn=form.querySelector('.qz-submit'),phone=form.querySelector('[name=Phone]'),sent=false,timer=null;
   phone.addEventListener('input',function(){phone.setCustomValidity('');});
+  """+SEND_JS+"""
   form.addEventListener('submit',function(e){
+    e.preventDefault();
     if(phone.value.replace(/\\D/g,'').length<7)phone.setCustomValidity('Please enter a phone number.');
-    if(!form.checkValidity()){e.preventDefault();form.reportValidity();return;}
-    var r=pick(),c=CLUBS[r.club],first=form.querySelector('[name="First name"]').value.trim();
+    if(!form.checkValidity()){form.reportValidity();return;}
+    var r=pick(),c=CLUBS[r.club];
     form.querySelector('[name="First service"]').value=LABEL.service[ans.service]||'';
     form.querySelector('[name="Goal"]').value=LABEL.goal[ans.goal]||'';
     form.querySelector('[name="How often"]').value=LABEL.freq[ans.freq]||'';
     form.querySelector('[name="Recommended service"]').value=r.svc;
     form.querySelector('[name="Recommended membership"]').value=c.name+(r.lead?' (lead with it: wants monthly)':' (later)');
-    form.querySelector('[name="Submitted"]').value=new Date().toLocaleString('en-US',{timeZone:'America/New_York'});
-    form.querySelector('[name=_subject]').value='Quiz lead: '+first+' — '+c.name+(r.lead?' (monthly)':'');
     btn.disabled=true;btn.textContent='Matching…';sent=true;timer=setTimeout(finish,6000);
+    sendForm('quiz',form).then(finish,finish);
   });
-  document.getElementById('qzFrame').addEventListener('load',function(){if(sent)finish();});
   function finish(){if(!sent)return;sent=false;clearTimeout(timer);btn.disabled=false;btn.textContent='See my match';result();}
 })();
 </script>
-""".replace("QUIZ_EMAIL", QUIZ_EMAIL)
+"""
 
 PAGES.append(dict(path="quiz",nav="Find Your Match",
  title="Find Your Service: 30-Second Quiz | Omorfia Salon & Day Spa, Poughkeepsie NY",
@@ -2855,7 +2863,7 @@ WELCOME_PCT   = "10%"
 RUSH_CODE     = "NOW15"                                # $15 off if booked within RUSH_MIN of signing up
 RUSH_AMT      = "\u2060$15"
 RUSH_MIN      = 10
-OFFER_EMAIL   = "stavros@kyriacoubeauty.com"          # where popup sign-ups are emailed (FormSubmit)
+OFFER_EMAIL   = "stavros@kyriacoubeauty.com"          # where popup sign-ups are emailed (FormSubmit, which kept going down: move this form to api/form.js before turning the popup back on)
 OFFER_POP = f"""
 <div class="offer-pop" id="offerPop" role="dialog" aria-modal="true" aria-labelledby="opTitle" hidden>
   <div class="op-backdrop" data-close></div>

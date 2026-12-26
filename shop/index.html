@@ -1519,13 +1519,9 @@
 </section>
 <dialog class="pdx" id="pdx" aria-labelledby="pdx-name"><button type="button" class="pdx-x" aria-label="Close">&times;</button><div class="pdx-in"></div></dialog>
 <dialog class="pdx shp" id="ship" aria-labelledby="ship-h"><button type="button" class="pdx-x" aria-label="Close">&times;</button>
-  <form id="ship-f" action="https://formsubmit.co/stavros@kyriacoubeauty.com" method="POST" target="ship-frame">
+  <form id="ship-f" action="/api/form/" method="POST">
     <h2 id="ship-h" tabindex="-1" autofocus>Where should we ship it?</h2>
     <p>You&rsquo;ll pay next. Use the same email there.</p>
-    <input type="hidden" name="_subject" value="Shipping address">
-    <input type="hidden" name="_template" value="table">
-    <input type="hidden" name="_captcha" value="false">
-    <input type="text" name="_honey" class="op-honey" tabindex="-1" autocomplete="off" aria-hidden="true">
     <label class="w">Full name<input name="Name" type="text" autocomplete="shipping name" required></label>
     <label class="w">Street address<input name="Street" type="text" autocomplete="shipping address-line1" required></label>
     <label class="w">Apt or suite (optional)<input name="Apt" type="text" autocomplete="shipping address-line2"></label>
@@ -1534,11 +1530,9 @@
     <label>ZIP<input name="ZIP" type="text" autocomplete="shipping postal-code" inputmode="numeric" pattern="[0-9]{5}(-[0-9]{4})?" title="5-digit ZIP code" required></label>
     <label class="w">Email<input name="Email" type="email" autocomplete="email" required></label>
     <input type="hidden" name="First item">
-    <input type="hidden" name="Submitted">
-    <input type="hidden" name="Before you ship" value="Check that the order shows as paid in Boulevard">
+    <p class="form-err" role="alert" hidden>We couldn&rsquo;t save your address. Check your connection and try again, or call <a href="tel:+18456944952">(845) 694-4952</a>.</p>
     <button class="btn btn-primary" type="submit">Continue to checkout</button>
   </form></dialog>
-<iframe name="ship-frame" id="ship-frame" class="op-honey" title="Form response" aria-hidden="true" tabindex="-1"></iframe>
 <script>
 (function(){
   var q=function(s,r){return [].slice.call((r||document).querySelectorAll(s))};
@@ -1590,15 +1584,28 @@
       if(e.target===dlg||e.target.closest('.pdx-x,.pd-buy,.pdx-ret'))dlg.close();
     });
   }
-  // Boulevard's checkout takes no shipping address: the first Buy of a visit asks for it here, emails it to the spa, then opens Boulevard
+  // files a form with the spa (api/form.js). Resolves only once it is saved; a failed try gets one more
+  function sendForm(kind,form){
+    var data={form:kind};
+    [].forEach.call(form.elements,function(f){if(f.name)data[f.name]=f.value});
+    function go(left){
+      var stop=window.AbortController&&new AbortController(),late=setTimeout(function(){if(stop)stop.abort()},15000);
+      return fetch('/api/form/',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),keepalive:true,signal:stop?stop.signal:undefined})
+        .then(function(r){clearTimeout(late);if(!r.ok)throw r.status},function(){clearTimeout(late);throw 0})
+        .catch(function(why){if(left&&!(why>=400&&why<500))return go(left-1);throw why});
+    }
+    return go(1);
+  }
+  // Boulevard's checkout takes no shipping address: the first Buy of a visit asks for it here, saves it with the spa, then opens Boulevard
   var sd=document.getElementById('ship'),sf=document.getElementById('ship-f'),to=document.getElementById('shop-to'),ship=null,next=null,
       F=['Name','Street','Apt','City','State','ZIP','Email'];
-  try{ship=JSON.parse(sessionStorage.getItem('omorfiaShip'))}catch(e){}
+  try{ship=JSON.parse(sessionStorage.getItem('omorfiaShipTo'))}catch(e){}
   function paint(){to.hidden=!ship;if(ship)to.querySelector('span').textContent='Shipping to '+ship.Street+', '+ship.City+'.'}
   function ask(buy){
     next=buy;
     if(ship)F.forEach(function(k){sf.elements[k].value=ship[k]||''});
     sf.querySelector('[type=submit]').textContent=buy?'Continue to checkout':'Save address';
+    sf.querySelector('.form-err').hidden=true;
     if(dlg&&dlg.open)dlg.close();
     sd.showModal();sd.scrollTop=0;
   }
@@ -1611,21 +1618,20 @@
     },true);
     to.querySelector('button').addEventListener('click',function(){ask(null)});
     sd.addEventListener('click',function(e){if(e.target===sd||e.target.closest('.pdx-x'))sd.close()});
-    sf.addEventListener('submit',function(){
-      // the browser posts the form to the hidden frame by itself; this only fills the last fields and moves on to Boulevard
-      ship={};F.forEach(function(k){ship[k]=sf.elements[k].value.trim()});
-      try{sessionStorage.setItem('omorfiaShip',JSON.stringify(ship))}catch(e){}
-      var b=next,fr=document.getElementById('ship-frame'),gone=false;next=null;
-      sf.elements['_subject'].value='Shipping address: '+ship.Name;
+    sf.addEventListener('submit',function(e){
+      // Boulevard opens only once the address is saved: after that there is no other way to get it
+      e.preventDefault();
+      var b=next,addr={},btn=sf.querySelector('[type=submit]'),label=btn.textContent,err=sf.querySelector('.form-err');
+      F.forEach(function(k){sf.elements[k].value=addr[k]=sf.elements[k].value.trim()});
+      if(!sf.reportValidity())return;
       sf.elements['First item'].value=b?b.getAttribute('aria-label').replace(/^Buy /,''):'Address change';
-      sf.elements['Submitted'].value=new Date().toLocaleString('en-US');
-      paint();
-      function go(){if(gone)return;gone=true;if(b)b.click()}
-      setTimeout(function(){
-        sd.close();
-        if(window.blvd&&blvd.openBookingWidget)go();
-        else{fr.addEventListener('load',go);setTimeout(go,3000)}   // no pop-up: Boulevard opens as a page, so let the email go out first
-      },0);
+      err.hidden=true;btn.disabled=true;btn.textContent='Saving\u2026';
+      function ready(){btn.disabled=false;btn.textContent=label}
+      sendForm('shipping',sf).then(function(){
+        ready();ship=addr;paint();
+        try{sessionStorage.setItem('omorfiaShipTo',JSON.stringify(addr))}catch(e){}
+        if(sd.open){sd.close();if(b)b.click()}   // closed while it was saving: they changed their mind
+      },function(){ready();err.hidden=false;err.scrollIntoView({block:'nearest'})});
     });
   }
   // Kyriacou sets: price and availability come from their own store on every visit; if that fails the page keeps what it was built with

@@ -363,18 +363,13 @@
     <p class="qz-n">Your match is ready</p>
     <h2>Where should we send it?</h2>
     <p class="qz-sub">We&rsquo;ll text your match and your 10% off code so you have it when you book.</p>
-    <iframe name="qzFrame" id="qzFrame" class="op-honey" title="Form response" aria-hidden="true" tabindex="-1"></iframe>
-    <form class="qz-form" id="qzForm" action="https://formsubmit.co/stavros@kyriacoubeauty.com" method="POST" target="qzFrame" novalidate>
-      <input type="hidden" name="_subject" value="New quiz lead">
-      <input type="hidden" name="_template" value="table">
-      <input type="hidden" name="_captcha" value="false">
+    <form class="qz-form" id="qzForm" action="/api/form/" method="POST" novalidate>
       <input type="text" name="_honey" class="op-honey" tabindex="-1" autocomplete="off" aria-hidden="true">
       <input type="hidden" name="First service">
       <input type="hidden" name="Goal">
       <input type="hidden" name="How often">
       <input type="hidden" name="Recommended service">
       <input type="hidden" name="Recommended membership">
-      <input type="hidden" name="Submitted">
       <label>First name<input name="First name" type="text" autocomplete="given-name" required></label>
       <label>Phone<input name="Phone" type="tel" autocomplete="tel" inputmode="tel" required></label>
       <label>Email <span class="qz-opt">(optional)</span><input name="Email" type="email" autocomplete="email"></label>
@@ -479,20 +474,31 @@
   });
   var form=document.getElementById('qzForm'),btn=form.querySelector('.qz-submit'),phone=form.querySelector('[name=Phone]'),sent=false,timer=null;
   phone.addEventListener('input',function(){phone.setCustomValidity('');});
+  // files a form with the spa (api/form.js). Resolves only once it is saved; a failed try gets one more
+  function sendForm(kind,form){
+    var data={form:kind};
+    [].forEach.call(form.elements,function(f){if(f.name)data[f.name]=f.value});
+    function go(left){
+      var stop=window.AbortController&&new AbortController(),late=setTimeout(function(){if(stop)stop.abort()},15000);
+      return fetch('/api/form/',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),keepalive:true,signal:stop?stop.signal:undefined})
+        .then(function(r){clearTimeout(late);if(!r.ok)throw r.status},function(){clearTimeout(late);throw 0})
+        .catch(function(why){if(left&&!(why>=400&&why<500))return go(left-1);throw why});
+    }
+    return go(1);
+  }
   form.addEventListener('submit',function(e){
+    e.preventDefault();
     if(phone.value.replace(/\D/g,'').length<7)phone.setCustomValidity('Please enter a phone number.');
-    if(!form.checkValidity()){e.preventDefault();form.reportValidity();return;}
-    var r=pick(),c=CLUBS[r.club],first=form.querySelector('[name="First name"]').value.trim();
+    if(!form.checkValidity()){form.reportValidity();return;}
+    var r=pick(),c=CLUBS[r.club];
     form.querySelector('[name="First service"]').value=LABEL.service[ans.service]||'';
     form.querySelector('[name="Goal"]').value=LABEL.goal[ans.goal]||'';
     form.querySelector('[name="How often"]').value=LABEL.freq[ans.freq]||'';
     form.querySelector('[name="Recommended service"]').value=r.svc;
     form.querySelector('[name="Recommended membership"]').value=c.name+(r.lead?' (lead with it: wants monthly)':' (later)');
-    form.querySelector('[name="Submitted"]').value=new Date().toLocaleString('en-US',{timeZone:'America/New_York'});
-    form.querySelector('[name=_subject]').value='Quiz lead: '+first+' — '+c.name+(r.lead?' (monthly)':'');
     btn.disabled=true;btn.textContent='Matching…';sent=true;timer=setTimeout(finish,6000);
+    sendForm('quiz',form).then(finish,finish);
   });
-  document.getElementById('qzFrame').addEventListener('load',function(){if(sent)finish();});
   function finish(){if(!sent)return;sent=false;clearTimeout(timer);btn.disabled=false;btn.textContent='See my match';result();}
 })();
 </script>

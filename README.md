@@ -44,7 +44,7 @@ copy, prices, FAQ answers, hours, phone all live there. Edit → `python3 build.
 - Kyriacou dropdown and Kyriacou Beauty Group mentions removed Nov 29, 2026 (owner: Stavros Kyriacou, Omorfia Spas).
 
 ## Shop (/shop/, added Dec 23, 2026)
-- Products live in the `SHOP` list in build.py. Buy opens the Boulevard pop-up on that product; clients pay there and the spa ships the order (everything bought online is shipped, no pickup). Boulevard's product checkout never asks for an address, so the first Buy of a visit opens a short form that emails it to `SHIP_EMAIL`; match it to the paid Boulevard order by name or email.
+- Products live in the `SHOP` list in build.py. Buy opens the Boulevard pop-up on that product; clients pay there and the spa ships the order (everything bought online is shipped, no pickup). Boulevard's product checkout never asks for an address, so the first Buy of a visit opens a short form for it, and Boulevard opens once the address is saved (see Forms); match it to the paid Boulevard order by name or email.
 - A product sells online only while Online sales is ON for it in Boulevard (Manage > Products > the product).
 - Boulevard does not stop a sale when its stock count is zero. When something sells out: turn Online sales off in Boulevard
   and add `hold=True` to its line in `SHOP` (the card then says "Call to order"), rebuild, push.
@@ -54,3 +54,10 @@ copy, prices, FAQ answers, hours, phone all live there. Edit → `python3 build.
 - Repechage is left out on purpose (his ask, Dec 23, 2026).
 - Kyriacou Cosmetics sets (the `kc=` lines) are sold and shipped by the Kyriacou Shopify store. The page reads price and availability from kyriacoubeauty.com on every visit, so sold-out sets turn back to Buy by themselves.
 - Returns text: New York requires online stores to show a refund policy before checkout (Gen. Bus. Law 218-a). Edit it in the shop page body.
+
+## Forms (moved off FormSubmit Dec 25, 2026)
+- The shop's shipping form, the membership form ("Ask Stavros" on /memberships/) and the quiz post to `api/form.js`, a small
+  Vercel function. It files each one in its own Google Form in Stavros's account ("Omorfia shipping addresses",
+  "Omorfia membership sign-ups", "Omorfia quiz leads"). Those forms email him and fill the "Omorfia website forms" spreadsheet.
+- Keep the three Google Forms published. If one is deleted, closed, or its questions are replaced, update the ids in `api/form.js`.
+- To add a field: add the question to the Google Form, then its entry id to `api/form.js`.

@@ -613,6 +613,10 @@ a:focus-visible,summary:focus-visible,.btn:focus-visible{outline:2px solid var(-
 .join-form input:focus,.join-form select:focus{outline:none;border-color:var(--ink)}
 .join-form .btn{margin-top:8px;align-self:flex-start}
 .join-note{font-size:12px;color:var(--mist);margin:2px 0 0}
+/* shown when a form could not be saved (membership, shop shipping) */
+.form-err,.shp .form-err{margin:0;font-size:15px;line-height:1.45;color:#B3261E}
+.form-err a{color:inherit;white-space:nowrap}
+.join-form .btn:disabled,.shp .btn:disabled,.qz-form .btn:disabled{opacity:.6;cursor:default}
 .mem-thanks{margin:26px auto 0;max-width:34em;padding:14px 18px;border:1px solid rgba(255,255,255,.35);border-radius:10px;
   font-size:15px;color:#fff;background:rgba(11,11,11,.45)}
 @media(max-width:640px){.tm-form .tm-info{padding:26px 20px 22px}}

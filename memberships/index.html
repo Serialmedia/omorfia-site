@@ -578,11 +578,7 @@
       <p class="eyebrow">Omorfia Member Club</p>
       <h3>Become a Member</h3>
       <p class="tm-bio">Tell us who you are and which club you want. We&rsquo;ll reach out to finish setup &mdash; no contract, no startup fee.</p>
-      <form class="join-form" action="https://formsubmit.co/stavros@kyriacoubeauty.com" method="POST">
-        <input type="hidden" name="_subject" value="New Omorfia Member Club signup">
-        <input type="hidden" name="_template" value="table">
-        <input type="hidden" name="_captcha" value="false">
-        <input type="hidden" name="_next" value="https://www.omorfiabeauty.nyc/memberships/?joined=1">
+      <form class="join-form" action="/api/form/" method="POST">
         <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off">
         <label>Full name<input type="text" name="Full Name" required autocomplete="name"></label>
         <label>Phone number<input type="tel" name="Phone" required autocomplete="tel"></label>
@@ -607,6 +603,7 @@
             <option value="Not sure yet — help me choose" data-club="unsure">Not sure yet &mdash; help me choose</option>
           </select>
         </label>
+        <p class="form-err" role="alert" hidden>That didn&rsquo;t go through. Check your connection and try again, or call <a href="tel:+18456944952">(845) 694-4952</a>.</p>
         <button type="submit" class="btn btn-primary">Send My Request</button>
         <p class="join-note">Month to month. No startup fee, no cancellation fee, no contract. Applicable with participating service providers only.</p>
       </form>
@@ -621,6 +618,26 @@
     var sel=document.querySelector('.join-form select');if(!sel)return;
     var opt=sel.querySelector('option[data-club="'+b.getAttribute('data-club')+'"]');
     if(opt){sel.value=opt.value;}
+  });
+  // files a form with the spa (api/form.js). Resolves only once it is saved; a failed try gets one more
+  function sendForm(kind,form){
+    var data={form:kind};
+    [].forEach.call(form.elements,function(f){if(f.name)data[f.name]=f.value});
+    function go(left){
+      var stop=window.AbortController&&new AbortController(),late=setTimeout(function(){if(stop)stop.abort()},15000);
+      return fetch('/api/form/',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),keepalive:true,signal:stop?stop.signal:undefined})
+        .then(function(r){clearTimeout(late);if(!r.ok)throw r.status},function(){clearTimeout(late);throw 0})
+        .catch(function(why){if(left&&!(why>=400&&why<500))return go(left-1);throw why});
+    }
+    return go(1);
+  }
+  var jf=document.querySelector('.join-form');
+  jf.addEventListener('submit',function(e){
+    e.preventDefault();
+    var btn=jf.querySelector('[type=submit]'),label=btn.textContent,err=jf.querySelector('.form-err');
+    err.hidden=true;btn.disabled=true;btn.textContent='Sending…';
+    function ready(){btn.disabled=false;btn.textContent=label}
+    sendForm('membership',jf).then(function(){ready();jf.reset();window.location.href='/memberships/?joined=1'},function(){ready();err.hidden=false});
   });
 })();
 </script>
